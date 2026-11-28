@@ -1,15 +1,28 @@
+
 from __future__ import annotations
+
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
+from app.auth import router as auth_router
+from app.database import Base, engine
 from app.retrieval import load_sources, retrieve_passages
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
 
 app = FastAPI(
     title="Legal Copilot API",
     description="Bangladesh-focused legal information and document assistance academic prototype.",
-    version="0.3.0",
+    version="0.4.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -20,6 +33,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
+
+
 DISCLAIMER = (
     "This is general legal information for learning, not legal advice. "
     "The source text and its current applicability should be checked with a qualified legal professional."
@@ -27,7 +43,11 @@ DISCLAIMER = (
 
 
 class LegalQuestionRequest(BaseModel):
-    question: str = Field(min_length=5, max_length=1000, description="Legal question in English")
+    question: str = Field(
+        min_length=5,
+        max_length=1000,
+        description="Legal question in English",
+    )
 
     @field_validator("question", mode="before")
     @classmethod
@@ -37,7 +57,10 @@ class LegalQuestionRequest(BaseModel):
 
 @app.get("/")
 async def root():
-    return {"message": "Legal Copilot backend is running.", "version": "0.3.0"}
+    return {
+        "message": "Legal Copilot backend is running.",
+        "version": "0.4.0",
+    }
 
 
 @app.get("/api/health")
@@ -54,6 +77,7 @@ async def health_check():
 async def list_sources():
     """List source metadata currently loaded in the demo corpus."""
     chunks = load_sources()
+
     return {
         "count": len(chunks),
         "sources": [
@@ -86,7 +110,10 @@ async def ask_legal_question(request: LegalQuestionRequest):
                 "No legal answer was generated. Try a question about leases, rental agreements, lease registration, "
                 "lease duration or lessor/lessee responsibilities."
             ),
-            "retrieval": {"method": "keyword_overlap", "matched_chunks": 0},
+            "retrieval": {
+                "method": "keyword_overlap",
+                "matched_chunks": 0,
+            },
             "sources": [],
             "disclaimer": DISCLAIMER,
             "limitations": [
@@ -96,11 +123,11 @@ async def ask_legal_question(request: LegalQuestionRequest):
             ],
         }
 
-    # This answer is assembled from curated plain-language notes stored beside
-    # official source passages. It is deliberately not described as AI-generated.
     answer = "\n\n".join(
-        f"{item['section']} — {item['plain_language_note']}" for item in passages
+        f"{item['section']} — {item['plain_language_note']}"
+        for item in passages
     )
+
     sources = [
         {
             "chunk_id": item["chunk_id"],
@@ -124,7 +151,10 @@ async def ask_legal_question(request: LegalQuestionRequest):
         "question": request.question,
         "answer": answer,
         "answer_type": "curated_source_summary_not_ai_generated",
-        "retrieval": {"method": "keyword_overlap", "matched_chunks": len(passages)},
+        "retrieval": {
+            "method": "keyword_overlap",
+            "matched_chunks": len(passages),
+        },
         "sources": sources,
         "disclaimer": DISCLAIMER,
         "limitations": [
