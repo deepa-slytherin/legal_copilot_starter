@@ -1,0 +1,126 @@
+"""Transparent keyword retrieval for the Legal Copilot academic prototype.
+
+This is a small lexical-retrieval demo, not embedding/vector RAG and not an LLM.
+It returns curated passages from a small dataset with their stored source metadata.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "legal_sources.json"
+
+STOP_WORDS = {
+    "a", "an", "the", "and", "or", "but", "is", "are", "was", "were",
+    "be", "been", "being", "what", "which", "who", "whom", "whose",
+    "when", "where", "why", "how", "do", "does", "did", "can", "could",
+    "should", "would", "will", "shall", "may", "might", "must", "to", "of",
+    "in", "on", "at", "for", "from", "by", "with", "under", "about",
+    "into", "as", "it", "this", "that", "these", "those", "i", "we", "you",
+    "my", "our", "your", "bangladesh", "law", "laws", "act", "section",
+    "please", "explain", "tell", "me", "rule", "rules",
+}
+
+SINGULAR_MAP = {
+    "agreements": "agreement", "contracts": "contract", "leases": "lease",
+    "rentals": "rental", "tenants": "tenant", "landlords": "landlord",
+    "tenancies": "tenancy", "obligations": "obligation", "requirements": "requirement",
+    "registered": "register", "registration": "register", "registrations": "register",
+    "durations": "duration", "notices": "notice", "parties": "party",
+    "properties": "property", "defects": "defect", "purposes": "purpose",
+}
+
+# Expand common question words to terms used by the Acts.
+SYNONYMS = {
+    "rental": {"rental", "rent", "lease", "tenancy", "tenant", "landlord"},
+    "rent": {"rent", "rental", "lease", "tenancy"},
+    "tenant": {"tenant", "lessee", "tenancy", "lease"},
+    "landlord": {"landlord", "lessor", "lease"},
+    "agreement": {"agreement", "contract", "lease", "instrument"},
+    "contract": {"contract", "agreement", "lease", "instrument"},
+    "lease": {"lease", "rental", "rent", "tenancy", "agreement"},
+    "written": {"written", "registered", "instrument", "document"},
+    "register": {"register", "registered", "registration", "instrument"},
+    "duration": {"duration", "term", "year", "month"},
+    "notice": {"notice", "terminate", "termination", "quit"},
+    "repair": {"repair", "defect", "maintenance"},
+    "deposit": {"deposit", "rent", "premium"},
+}
+
+
+def tokenize(text: str) -> set[str]:
+    words = re.findall(r"[a-z]+", text.lower())
+    result: set[str] = set()
+    for word in words:
+        normalized = SINGULAR_MAP.get(word, word)
+        if len(normalized) > 1 and normalized not in STOP_WORDS:
+            result.add(normalized)
+    return result
+
+
+def expand_terms(terms: set[str]) -> set[str]:
+    expanded = set(terms)
+    for term in tuple(terms):
+        expanded.update(SYNONYMS.get(term, set()))
+    return expanded
+
+
+def load_sources(path: Path | None = None) -> list[dict[str, Any]]:
+    source_path = path or DATA_PATH
+    with source_path.open("r", encoding="utf-8") as file:
+        payload = json.load(file)
+    return payload.get("chunks", [])
+
+
+def retrieve_passages(question: str, top_k: int = 3, path: Path | None = None) -> list[dict[str, Any]]:
+    """Rank source chunks using exact query terms plus controlled synonym matches.
+
+    The score is a retrieval heuristic for an academic demo, not an accuracy score.
+    Exact matches receive more weight than synonym-only matches so that a passage
+    such as section 107 ranks above broadly related lease provisions for registration
+    questions.
+    """
+    query_terms = tokenize(question)
+    if not query_terms:
+        return []
+
+    ranked: list[dict[str, Any]] = []
+    for chunk in load_sources(path):
+        searchable = " ".join([
+            chunk.get("act_title", ""),
+            chunk.get("section_title", ""),
+            chunk.get("excerpt", ""),
+            " ".join(chunk.get("keywords", [])),
+            chunk.get("plain_language_note", ""),
+        ])
+        source_terms = tokenize(searchable)
+        exact_matches = query_terms.intersection(source_terms)
+        synonym_matches: set[str] = set()
+        for term in query_terms - exact_matches:
+            if SYNONYMS.get(term, set()).intersection(source_terms):
+                synonym_matches.add(term)
+
+        weighted_score = (2 * len(exact_matches) + len(synonym_matches)) / (2 * len(query_terms))
+        if weighted_score >= 0.30:
+            result = dict(chunk)
+            result["relevance_score"] = round(weighted_score, 3)
+            result["matched_terms"] = sorted(exact_matches | synonym_matches)
+            ranked.append(result)
+
+    section_priority = {
+        "Section 107": 1,
+        "Section 106": 2,
+        "Section 108(A)(a)-(c)": 3,
+        "Section 108(B)(l), (m), (o), (p), (q)": 4,
+        "Section 105": 5,
+    }
+    ranked.sort(
+        key=lambda item: (
+            -item["relevance_score"],
+            section_priority.get(item["section"], 99),
+            -len(item["matched_terms"]),
+        )
+    )
+    return ranked[:top_k]

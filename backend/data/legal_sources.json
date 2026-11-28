@@ -1,0 +1,83 @@
+{
+  "dataset_name": "Legal Copilot — Bangladesh lease-law demo corpus",
+  "dataset_version": "0.2",
+  "language": "English",
+  "coverage_note": "A small academic demonstration corpus containing selected passages from the Transfer of Property Act, 1882. It is not a complete or comprehensive Bangladesh legal database.",
+  "chunks": [
+    {
+      "chunk_id": "TPA1882-S105",
+      "source_id": "BDLAWS-TPA1882",
+      "act_title": "The Transfer of Property Act, 1882",
+      "act_number": "Act No. IV of 1882",
+      "section": "Section 105",
+      "section_title": "Lease defined",
+      "excerpt": "A lease of immoveable property is a transfer of a right to enjoy such property, made for a certain time, express or implied, or in perpetuity, in consideration of a price paid or promised, or of money, a share of crops, service or any other thing of value, to be rendered periodically or on specified occasions to the transferor by the transferee, who accepts the transfer on such terms. The transferor is called the lessor, the transferee is called the lessee, the price is called the premium, and the money, share, service or other thing so rendered is called the rent.",
+      "plain_language_note": "Section 105 describes a lease as a transfer of the right to enjoy immovable property for a period or in perpetuity in return for a price or other value. It calls the transferor the lessor, the transferee the lessee, and periodic value given for the lease rent.",
+      "keywords": ["lease", "rental", "rent", "tenancy", "tenant", "landlord", "lessor", "lessee", "immovable property", "meaning", "definition"],
+      "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
+      "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
+      "source_status": "official_source_seeded_for_academic_demo",
+      "accessed_on": "2026-11-28"
+    },
+    {
+      "chunk_id": "TPA1882-S106",
+      "source_id": "BDLAWS-TPA1882",
+      "act_title": "The Transfer of Property Act, 1882",
+      "act_number": "Act No. IV of 1882",
+      "section": "Section 106",
+      "section_title": "Duration of certain leases in absence of written contract or local usage",
+      "excerpt": "In the absence of a contract or local law or usage to the contrary, a lease of immoveable property for agricultural or manufacturing purposes shall be deemed to be a lease from year to year, terminable, on the part of either lessor or lessee, by six months' notice expiring with the end of a year of the tenancy; and a lease of immoveable property for any other purpose shall be deemed to be a lease from month to month, terminable, on the part of either lessor or lessee, by fifteen days' notice expiring with the end of a month of the tenancy. Every notice under this section must be in writing signed by or on behalf of the person giving it.",
+      "plain_language_note": "Section 106 sets default lease-period and notice rules only where there is no contrary contract, local law or usage. It generally treats agricultural or manufacturing leases as year-to-year with six months' notice, and other-purpose leases as month-to-month with fifteen days' notice expiring at the end of a tenancy month. The section also requires the notice to be in writing and signed. The actual contract and applicable local law must be checked before applying this default rule.",
+      "keywords": ["lease", "rental", "rent", "tenancy", "tenant", "landlord", "duration", "term", "period", "month to month", "year to year", "notice", "termination", "terminate", "written notice"],
+      "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
+      "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
+      "source_status": "official_source_seeded_for_academic_demo",
+      "accessed_on": "2026-11-28"
+    },
+    {
+      "chunk_id": "TPA1882-S107",
+      "source_id": "BDLAWS-TPA1882",
+      "act_title": "The Transfer of Property Act, 1882",
+      "act_number": "Act No. IV of 1882",
+      "section": "Section 107",
+      "section_title": "Leases how made",
+      "excerpt": "A lease of immoveable property from year to year, or for any term exceeding one year, or reserving a yearly rent, can be made only by a registered instrument. All other leases of immoveable property may be made either by a registered instrument or by oral agreement accompanied by delivery of possession. Where a lease of immoveable property is made by a registered instrument, such instrument or, where there are more instruments than one, each such instrument shall be executed by both the lessor and the lessee.",
+      "plain_language_note": "Section 107 requires a registered instrument for a lease from year to year, for a term exceeding one year, or reserving yearly rent. Other leases may be made either by a registered instrument or by an oral agreement accompanied by delivery of possession. If a lease is made by registered instrument, it must be executed by both the lessor and the lessee. The section contains a proviso concerning possible Government notifications, so the current applicable rules should be checked.",
+      "keywords": ["lease", "rental", "rent", "tenancy", "tenant", "landlord", "agreement", "contract", "written agreement", "registered", "registration", "registered instrument", "year", "one year", "yearly rent", "lessor", "lessee", "execution", "signature", "how made"],
+      "source_url": "https://bdlaws.minlaw.gov.bd/act-48/section-print-16322.html",
+      "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
+      "source_status": "official_source_seeded_for_academic_demo",
+      "accessed_on": "2026-11-28"
+    },
+    {
+      "chunk_id": "TPA1882-S108-A",
+      "source_id": "BDLAWS-TPA1882",
+      "act_title": "The Transfer of Property Act, 1882",
+      "act_number": "Act No. IV of 1882",
+      "section": "Section 108(A)(a)-(c)",
+      "section_title": "Rights and liabilities of the lessor",
+      "excerpt": "The lessor is bound to disclose to the lessee any material defect in the property, with reference to its intended use, of which the former is and the latter is not aware, and which the latter could not with ordinary care discover. The lessor is bound, on the lessee's request, to put him in possession of the property. The lessor shall be deemed to contract with the lessee that, if the latter pays the rent reserved by the lease and performs the contracts binding on the lessee, he may hold the property during the time limited by the lease without interruption.",
+      "plain_language_note": "Section 108(A)(a)-(c) describes certain lessor obligations, subject to the opening qualification in section 108: disclose material defects that the lessor knows and the lessee could not discover with ordinary care; put the lessee in possession on request; and allow continued possession during the lease term when the lessee pays the reserved rent and performs binding obligations.",
+      "keywords": ["lease", "rental", "landlord", "lessor", "tenant", "lessee", "obligation", "responsibility", "defect", "disclose", "possession", "rent", "payment", "rights", "liabilities"],
+      "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
+      "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
+      "source_status": "official_source_seeded_for_academic_demo",
+      "accessed_on": "2026-11-28"
+    },
+    {
+      "chunk_id": "TPA1882-S108-B",
+      "source_id": "BDLAWS-TPA1882",
+      "act_title": "The Transfer of Property Act, 1882",
+      "act_number": "Act No. IV of 1882",
+      "section": "Section 108(B)(l), (m), (o), (p), (q)",
+      "section_title": "Selected rights and liabilities of the lessee",
+      "excerpt": "The lessee is bound to pay or tender, at the proper time and place, the premium or rent to the lessor or his agent. The lessee is bound to keep, and on the termination of the lease to restore, the property in as good condition as it was at the time when he was put in possession, subject to reasonable wear and tear or irresistible force. The lessee must not use the property for a purpose other than that for which it was leased, commit destructive or permanently injurious acts, or, without the lessor's consent, erect a permanent structure except for agricultural purposes. On determination of the lease, the lessee is bound to put the lessor into possession of the property.",
+      "plain_language_note": "Selected clauses in Section 108(B) describe lessee responsibilities: pay rent at the proper time and place; take reasonable care of the property and restore it subject to reasonable wear and tear or irresistible force; avoid using it for a different purpose or causing destructive damage; obtain the lessor's consent before erecting a permanent structure (except for agricultural purposes); and return possession when the lease ends. These are selected clauses, not the whole of Section 108.",
+      "keywords": ["lease", "rental", "tenant", "lessee", "rent", "payment", "property", "condition", "repair", "maintenance", "damage", "purpose", "permanent structure", "consent", "return possession", "responsibility", "obligation"],
+      "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
+      "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
+      "source_status": "official_source_seeded_for_academic_demo",
+      "accessed_on": "2026-11-28"
+    }
+  ]
+}
