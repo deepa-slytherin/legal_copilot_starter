@@ -377,7 +377,7 @@ export default function App() {
 
         <section id="documents" className="content-section">
           <Heading kicker="DOCUMENT ASSISTANT" title="Review a document's text" note="PDF · DOCX · TXT · 5 MB maximum" />
-          <div className="privacy-note">Sign in before uploading. The file is processed in memory for this request and is not saved to the application database or file system. Do not upload confidential client documents. This tool extracts text and flags terms for review; it does not provide legal advice.</div>
+          <div className="privacy-note">Sign in before uploading. The application does not retain the upload after the request or save it to permanent document storage. The upload parser may use temporary spool storage while handling the request. Do not upload confidential client documents. This tool extracts text and flags terms for review; it does not provide legal advice.</div>
           <form className="document-form" onSubmit={analyzeDocument}>
             <label htmlFor="document-file">Choose a document</label>
             <input id="document-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(event) => { setDocumentFile(event.target.files?.[0] || null); setDocumentResult(null); setDocumentError(''); }} />
