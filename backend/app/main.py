@@ -131,7 +131,7 @@ async def ask_legal_question(request: LegalQuestionRequest):
             ],
         }
 
-    answer = "\\n\\n".join(
+    answer = "\n\n".join(
         f"{item['section']} — {item['plain_language_note']}"
         for item in passages
     )
