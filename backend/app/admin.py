@@ -47,6 +47,17 @@ class SourcePayload(BaseModel):
             raise ValueError("Source URL must be an http or https URL.")
         return value.strip()
 
+    @field_validator("accessed_on")
+    @classmethod
+    def validate_accessed_on(cls, value: str) -> str:
+        try:
+            parsed = date.fromisoformat(value)
+        except (TypeError, ValueError):
+            raise ValueError("Accessed on must be a valid YYYY-MM-DD date.")
+        if parsed.isoformat() != value:
+            raise ValueError("Accessed on must use YYYY-MM-DD format.")
+        return value
+
     @field_validator("keywords")
     @classmethod
     def clean_keywords(cls, values: list[str]) -> list[str]:
