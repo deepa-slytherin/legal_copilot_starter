@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -7,21 +6,28 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
+# Import models before create_all so every table is registered on Base.metadata.
+from app import models as _models
 from app.auth import router as auth_router
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
+from app.history import router as history_router
+from app.lawyer_directory import router as lawyer_router, seed_demo_lawyers
 from app.retrieval import load_sources, retrieve_passages
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    # Seed fictional demo profiles only. No real lawyer identity or credential is implied.
+    with SessionLocal() as db:
+        seed_demo_lawyers(db)
     yield
 
 
 app = FastAPI(
     title="Legal Copilot API",
     description="Bangladesh-focused legal information and document assistance academic prototype.",
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan,
 )
 
@@ -34,6 +40,8 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(lawyer_router)
+app.include_router(history_router)
 
 
 DISCLAIMER = (
@@ -59,7 +67,7 @@ class LegalQuestionRequest(BaseModel):
 async def root():
     return {
         "message": "Legal Copilot backend is running.",
-        "version": "0.4.0",
+        "version": "0.5.0",
     }
 
 
@@ -123,7 +131,7 @@ async def ask_legal_question(request: LegalQuestionRequest):
             ],
         }
 
-    answer = "\n\n".join(
+    answer = "\\n\\n".join(
         f"{item['section']} — {item['plain_language_note']}"
         for item in passages
     )
