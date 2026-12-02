@@ -212,6 +212,23 @@ def test_private_history_isolation_and_owner_only_deletion(client):
     assert own_delete.status_code == 204
     assert client.get("/api/history", headers=user_a_headers).json() == []
 
+    # Bulk deletion is also constrained to the authenticated owner.
+    for suffix in ("one", "two"):
+        saved = client.post(
+            "/api/history",
+            headers=user_a_headers,
+            json={
+                "question": f"Test question number {suffix} about lease terms?",
+                "result_status": "grounded_prototype",
+            },
+        )
+        assert saved.status_code == 201
+
+    bulk_delete = client.delete("/api/history", headers=user_a_headers)
+    assert bulk_delete.status_code == 204
+    assert client.get("/api/history", headers=user_a_headers).json() == []
+    assert client.get("/api/history", headers=user_b_headers).json() == []
+
 
 def test_history_rejects_whitespace_only_questions(client):
     token, _ = register_and_login(client, "history.validation@example.com")
