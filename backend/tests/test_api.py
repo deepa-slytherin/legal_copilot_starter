@@ -366,6 +366,14 @@ def test_admin_source_create_update_list_and_deactivate(client, db_session):
     assert listed.status_code == 200
     assert len(listed.json()) == 1
 
+    public_sources_with_admin_entry = client.get("/api/sources")
+    assert public_sources_with_admin_entry.status_code == 200
+    assert public_sources_with_admin_entry.json()["count"] == 6
+    assert any(
+        item["chunk_id"] == f"ADMIN-SOURCE-{source_id}"
+        for item in public_sources_with_admin_entry.json()["sources"]
+    )
+
     update = client.put(
         f"/api/admin/sources/{source_id}",
         headers=headers,
@@ -421,6 +429,26 @@ def test_admin_bootstrap_creates_only_an_environment_configured_admin(
     # Startup bootstrap is idempotent; it must not duplicate an existing account.
     ensure_environment_admin(db_session)
     assert db_session.query(User).filter_by(email="bootstrap.admin@example.com").count() == 1
+
+
+def test_admin_bootstrap_does_not_promote_an_existing_regular_user(db_session, monkeypatch):
+    existing_user = User(
+        full_name="Existing Standard User",
+        email="existing.user@example.com",
+        password_hash=hash_password(TEST_PASSWORD),
+        role="user",
+        is_active=True,
+    )
+    db_session.add(existing_user)
+    db_session.commit()
+
+    monkeypatch.setenv("ADMIN_EMAIL", "existing.user@example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "Bootstrap-Admin-123!")
+    ensure_environment_admin(db_session)
+
+    db_session.expire_all()
+    saved_user = db_session.query(User).filter_by(email="existing.user@example.com").one()
+    assert saved_user.role == "user"
 
 
 def test_user_cannot_claim_admin_role_even_when_registration_includes_extra_field(client):
