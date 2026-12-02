@@ -199,8 +199,9 @@ export default function App() {
       });
       const data = response.status === 204 ? null : await response.json();
       if (!response.ok) throw new Error(data?.detail || 'Could not save this source.');
+      const wasEditing = Boolean(editingSourceId);
       resetAdminSourceForm();
-      setAdminMessage(editingSourceId ? 'Source updated.' : 'Source added to the supplementary corpus.');
+      setAdminMessage(wasEditing ? 'Source updated.' : 'Source added to the supplementary corpus.');
       await loadAdminSources(authToken);
     } catch (error) {
       setAdminError(error.message || 'Could not save this source.');
