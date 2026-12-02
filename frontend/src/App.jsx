@@ -69,6 +69,20 @@ export default function App() {
   const [selectedIssue, setSelectedIssue] = useState('rent');
   const [glossarySearch, setGlossarySearch] = useState('');
   const [checkedPrepItems, setCheckedPrepItems] = useState([]);
+  const [documentFile, setDocumentFile] = useState(null);
+  const [documentResult, setDocumentResult] = useState(null);
+  const [documentError, setDocumentError] = useState('');
+  const [documentBusy, setDocumentBusy] = useState(false);
+  const [adminSources, setAdminSources] = useState([]);
+  const [adminError, setAdminError] = useState('');
+  const [adminMessage, setAdminMessage] = useState('');
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [editingSourceId, setEditingSourceId] = useState(null);
+  const [adminSourceForm, setAdminSourceForm] = useState({
+    act_title: '', act_number: '', section: '', section_title: '',
+    excerpt: '', plain_language_note: '', plain_language_note_bn: '',
+    keywords: '', source_url: '', source_publisher: '', accessed_on: new Date().toISOString().slice(0, 10),
+  });
 
   async function checkBackend() {
     setChecking(true); setConnection('checking'); setServerMessage('Connecting to the backend...');
@@ -113,7 +127,119 @@ export default function App() {
     } catch (error) { setAuthError(error.message || 'Could not authenticate.'); }
     finally { setAuthBusy(false); }
   }
-  function signOut() { setAuthToken(''); setCurrentUser(null); setHistory([]); setHistoryError(''); setHistorySaveMessage(''); }
+  function signOut() { setAuthToken(''); setCurrentUser(null); setHistory([]); setHistoryError(''); setHistorySaveMessage(''); setAdminSources([]); }
+
+  async function analyzeDocument(event) {
+    event.preventDefault();
+    setDocumentError('');
+    setDocumentResult(null);
+    if (!authToken) { setDocumentError('Sign in first to use the private document assistant.'); return; }
+    if (!documentFile) { setDocumentError('Choose a PDF, DOCX or TXT file first.'); return; }
+    setDocumentBusy(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', documentFile);
+      const response = await fetch(API + '/api/documents/analyze', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + authToken },
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Document analysis failed.');
+      setDocumentResult(data);
+    } catch (error) {
+      setDocumentError(error.message || 'Could not analyse this document.');
+    } finally {
+      setDocumentBusy(false);
+    }
+  }
+
+  async function loadAdminSources(token = authToken) {
+    if (!token) return;
+    setAdminError('');
+    try {
+      const response = await fetch(API + '/api/admin/sources', {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Could not load managed legal sources.');
+      setAdminSources(data);
+    } catch (error) {
+      setAdminError(error.message || 'Could not load managed legal sources.');
+    }
+  }
+
+  useEffect(() => {
+    if (authToken && currentUser?.role === 'admin') loadAdminSources(authToken);
+    else setAdminSources([]);
+  }, [authToken, currentUser]);
+
+  function resetAdminSourceForm() {
+    setEditingSourceId(null);
+    setAdminSourceForm({
+      act_title: '', act_number: '', section: '', section_title: '',
+      excerpt: '', plain_language_note: '', plain_language_note_bn: '',
+      keywords: '', source_url: '', source_publisher: '', accessed_on: new Date().toISOString().slice(0, 10),
+    });
+  }
+
+  async function saveAdminSource(event) {
+    event.preventDefault();
+    setAdminBusy(true); setAdminError(''); setAdminMessage('');
+    const payload = {
+      ...adminSourceForm,
+      keywords: adminSourceForm.keywords.split(',').map((item) => item.trim()).filter(Boolean),
+    };
+    try {
+      const url = API + (editingSourceId ? '/api/admin/sources/' + editingSourceId : '/api/admin/sources');
+      const response = await fetch(url, {
+        method: editingSourceId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+        body: JSON.stringify(payload),
+      });
+      const data = response.status === 204 ? null : await response.json();
+      if (!response.ok) throw new Error(data?.detail || 'Could not save this source.');
+      resetAdminSourceForm();
+      setAdminMessage(editingSourceId ? 'Source updated.' : 'Source added to the supplementary corpus.');
+      await loadAdminSources(authToken);
+    } catch (error) {
+      setAdminError(error.message || 'Could not save this source.');
+    } finally {
+      setAdminBusy(false);
+    }
+  }
+
+  function editAdminSource(source) {
+    setEditingSourceId(source.id);
+    setAdminSourceForm({
+      act_title: source.act_title || '', act_number: source.act_number || '',
+      section: source.section || '', section_title: source.section_title || '',
+      excerpt: source.excerpt || '', plain_language_note: source.plain_language_note || '',
+      plain_language_note_bn: source.plain_language_note_bn || '',
+      keywords: (source.keywords || []).join(', '), source_url: source.source_url || '',
+      source_publisher: source.source_publisher || '', accessed_on: source.accessed_on || '',
+    });
+    setAdminMessage('Editing source #' + source.id + '.');
+  }
+
+  async function deleteAdminSource(sourceId) {
+    if (!window.confirm('Remove this administrator-added source from the active corpus?')) return;
+    setAdminError(''); setAdminMessage('');
+    try {
+      const response = await fetch(API + '/api/admin/sources/' + sourceId, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + authToken },
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail || 'Could not remove this source.');
+      }
+      setAdminMessage('Source removed from the active corpus.');
+      await loadAdminSources(authToken);
+    } catch (error) {
+      setAdminError(error.message || 'Could not remove this source.');
+    }
+  }
 
   async function submitQuestion(event) {
     event.preventDefault(); setQuestionError(''); setQuestionResult(null); setHistorySaveMessage('');
@@ -190,14 +316,16 @@ export default function App() {
         <div className="workspace-label">WORKSPACE</div>
         <nav className="navigation" aria-label="Main navigation">
           <a className="nav-link active" href="#overview"><span>▦</span> Overview</a>
-          <a className="nav-link" href="#ask"><span>✳</span> Ask a legal question</a>
+          <a className="nav-link" href="#ask"><span>✳</span> Ask in English / বাংলা</a>
+          <a className="nav-link" href="#documents"><span>▤</span> Document assistant</a>
+          {currentUser?.role === 'admin' && <a className="nav-link" href="#admin"><span>⚙</span> Admin panel</a>}
           <a className="nav-link" href="#lawyers"><span>⚖</span> Find a lawyer</a>
           <a className="nav-link" href="#navigator"><span>⌕</span> Issue navigator</a>
           <a className="nav-link" href="#history"><span>◷</span> My private history</a>
           <a className="nav-link" href="#glossary"><span>▤</span> Legal glossary</a>
           <a className="nav-link" href="#consultation"><span>✓</span> Consultation prep</a>
         </nav>
-        <div className="sidebar-bottom"><div className="prototype-label">ACADEMIC PROJECT</div><p>Bangladesh-focused legal information and document assistance.</p><div className="version-label">Prototype v0.5</div></div>
+        <div className="sidebar-bottom"><div className="prototype-label">ACADEMIC PROJECT</div><p>Bangladesh-focused legal information and document assistance.</p><div className="version-label">Prototype v0.6</div></div>
       </aside>
 
       <main className="main-content" id="overview">
@@ -219,14 +347,17 @@ export default function App() {
             <Feature number="02" title="Lawyer directory" description="Search demo profiles by legal expertise, district, mode and sample fee." status="Working demo" />
             <Feature number="03" title="Private history" description="Signed-in users can view and delete only their own saved question history." status="Working API" />
             <Feature number="04" title="Preparation tools" description="Issue navigator, glossary and consultation checklist organise information." status="Guidance tool" />
+            <Feature number="05" title="Document assistant" description="Extract text from PDF, DOCX and TXT files, produce an extractive overview and highlight clauses for human review." status="Working demo" />
+            <Feature number="06" title="Bangla legal Q&A" description="Match a limited set of Bangla legal terms to curated Bangla notes in the lease-law corpus." status="Limited corpus" />
+            <Feature number="07" title="Admin source tools" description="Administrators can add, edit and deactivate supplementary legal-source entries." status="Admin only" />
           </div>
         </section>
 
         <section id="ask" className="content-section">
           <Heading kicker="LEGAL QUESTION" title="Ask a legal question" note="Curated knowledge-base retrieval" />
           <form className="panel-form" onSubmit={submitQuestion}>
-            <label htmlFor="legal-question">Your question about Bangladesh law</label>
-            <textarea id="legal-question" value={question} onChange={(event) => setQuestion(event.target.value)} minLength={5} maxLength={1000} required rows={4} placeholder="Example: What should I check before signing a rental agreement in Bangladesh?" />
+            <label htmlFor="legal-question">Your question about Bangladesh law / বাংলাদেশে আইন সম্পর্কিত প্রশ্ন</label>
+            <textarea id="legal-question" value={question} onChange={(event) => setQuestion(event.target.value)} minLength={5} maxLength={1000} required rows={4} placeholder="English or বাংলা: ভাড়ার চুক্তি বাতিল করতে কত দিনের নোটিশ দিতে হয়?" />
             <div className="form-footer"><span>{question.length}/1000 characters · Minimum 5</span><button className="primary-button" type="submit" disabled={submittingQuestion}>{submittingQuestion ? 'Sending...' : 'Submit question'} <span>→</span></button></div>
           </form>
           {questionError && <div role="alert" className="error-box">{questionError}</div>}
@@ -240,7 +371,30 @@ export default function App() {
             <p className="disclaimer-text">{questionResult.disclaimer}</p>
           </div>}
           {historySaveMessage && <p className="inline-notice">{historySaveMessage}</p>}
-          <p className="small-muted">Current corpus: selected lease provisions from the Transfer of Property Act, 1882. The system uses keyword retrieval; it does not generate an LLM answer.</p>
+          <p className="small-muted">Current corpus: selected lease provisions from the Transfer of Property Act, 1882. Bangla matching uses a small curated vocabulary and stored Bangla notes; no LLM translation or answer generation is used.</p>
+        </section>
+
+        <section id="documents" className="content-section">
+          <Heading kicker="DOCUMENT ASSISTANT" title="Review a document's text" note="PDF · DOCX · TXT · 5 MB maximum" />
+          <div className="privacy-note">Sign in before uploading. The file is processed in memory for this request and is not saved to the application database or file system. Do not upload confidential client documents. This tool extracts text and flags terms for review; it does not provide legal advice.</div>
+          <form className="document-form" onSubmit={analyzeDocument}>
+            <label htmlFor="document-file">Choose a document</label>
+            <input id="document-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(event) => { setDocumentFile(event.target.files?.[0] || null); setDocumentResult(null); setDocumentError(''); }} />
+            <div className="form-footer"><span>{documentFile ? documentFile.name + ' · ' + Math.ceil(documentFile.size / 1024) + ' KB' : 'Supported formats: PDF, DOCX and TXT'}</span><button className="primary-button" type="submit" disabled={documentBusy || !documentFile}>{documentBusy ? 'Analysing...' : 'Analyse document'} <span>→</span></button></div>
+          </form>
+          {!authToken && <p className="small-muted">Sign in from the private history section before using this tool.</p>}
+          {documentError && <div role="alert" className="error-box">{documentError}</div>}
+          {documentResult && <div className="document-result" aria-live="polite">
+            <div className="result-label">DOCUMENT TEXT REVIEW · {documentResult.file_type}</div>
+            <p className="small-muted">{documentResult.filename} · {documentResult.extracted_characters.toLocaleString()} extracted characters</p>
+            <h3>Extractive overview</h3><p>{documentResult.summary}</p>
+            <h3>Key text points</h3><ul>{documentResult.key_points.map((point, index) => <li key={index}>{point}</li>)}</ul>
+            <h3>Terms to review</h3>
+            {documentResult.review_flags.length === 0 ? <p>No configured review terms were found in the extracted text. This does not mean the document is risk-free.</p> : <ul>{documentResult.review_flags.map((flag, index) => <li key={index}><strong>{flag.topic}</strong> · matched “{flag.matched_term}” — {flag.note}</li>)}</ul>}
+            <p className="small-muted">{documentResult.processing_note}</p>
+            <ul className="limitations-list">{documentResult.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul>
+            <p className="disclaimer-text">{documentResult.disclaimer}</p>
+          </div>}
         </section>
 
         <section id="lawyers" className="content-section">
@@ -303,6 +457,32 @@ export default function App() {
           </div>}
         </section>
 
+        {currentUser?.role === 'admin' && <section id="admin" className="content-section">
+          <Heading kicker="ADMINISTRATION" title="Legal source management" note="Administrator account required" />
+          <div className="privacy-note">This panel manages supplementary source records stored in the database. The original bundled demo corpus remains a read-only seed file. Only an account provisioned with ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env can use these controls.</div>
+          <form className="admin-source-form" onSubmit={saveAdminSource}>
+            <div className="admin-form-grid">
+              <label>Act / source title<input required minLength={3} maxLength={180} value={adminSourceForm.act_title} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, act_title: event.target.value })} /></label>
+              <label>Act number<input value={adminSourceForm.act_number} maxLength={100} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, act_number: event.target.value })} /></label>
+              <label>Section / clause<input required value={adminSourceForm.section} maxLength={100} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, section: event.target.value })} /></label>
+              <label>Section title<input required value={adminSourceForm.section_title} maxLength={220} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, section_title: event.target.value })} /></label>
+              <label>Source URL<input required type="url" value={adminSourceForm.source_url} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, source_url: event.target.value })} /></label>
+              <label>Publisher<input required value={adminSourceForm.source_publisher} maxLength={220} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, source_publisher: event.target.value })} /></label>
+              <label>Accessed on<input type="date" value={adminSourceForm.accessed_on} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, accessed_on: event.target.value })} /></label>
+              <label>Keywords (comma separated)<input value={adminSourceForm.keywords} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, keywords: event.target.value })} placeholder="lease, notice, tenant" /></label>
+            </div>
+            <label>Source excerpt<textarea required minLength={20} maxLength={12000} rows={4} value={adminSourceForm.excerpt} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, excerpt: event.target.value })} /></label>
+            <label>Plain-language note (English)<textarea required minLength={20} maxLength={3000} rows={3} value={adminSourceForm.plain_language_note} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, plain_language_note: event.target.value })} /></label>
+            <label>Plain-language note (Bangla)<textarea maxLength={3000} rows={3} value={adminSourceForm.plain_language_note_bn} onChange={(event) => setAdminSourceForm({ ...adminSourceForm, plain_language_note_bn: event.target.value })} /></label>
+            <div className="form-footer"><span>{editingSourceId ? 'Editing source #' + editingSourceId : 'New supplementary source entry'}</span><div className="admin-form-actions"><button className="primary-button" type="submit" disabled={adminBusy}>{adminBusy ? 'Saving...' : editingSourceId ? 'Update source' : 'Add source'}</button>{editingSourceId && <button className="text-button" type="button" onClick={resetAdminSourceForm}>Cancel edit</button>}</div></div>
+          </form>
+          {adminError && <div role="alert" className="error-box">{adminError}</div>}
+          {adminMessage && <p className="inline-notice">{adminMessage}</p>}
+          <div className="admin-source-list"><div className="comparison-header"><h3>Managed supplementary sources ({adminSources.length})</h3><button className="text-button" type="button" onClick={() => loadAdminSources(authToken)}>Refresh</button></div>
+            {adminSources.length === 0 ? <p className="empty-state">No administrator-added sources yet.</p> : adminSources.map((source) => <article className="admin-source-item" key={source.id}><div><strong>{source.act_title} · {source.section}</strong><p>{source.section_title}</p><span>{source.source_publisher} · {source.accessed_on}</span></div><div className="admin-source-actions"><button className="text-button" type="button" onClick={() => editAdminSource(source)}>Edit</button><button className="text-button danger-text" type="button" onClick={() => deleteAdminSource(source.id)}>Deactivate</button></div></article>)}
+          </div>
+        </section>}
+
         <section id="glossary" className="content-section">
           <Heading kicker="LEGAL GLOSSARY" title="Understand common legal terms" note="Plain-language learning aid" />
           <input className="glossary-search" value={glossarySearch} onChange={(event) => setGlossarySearch(event.target.value)} placeholder="Search a legal term…" aria-label="Search legal glossary" />
@@ -316,7 +496,7 @@ export default function App() {
             {preparation.map((item, index) => <label className="checklist-row" key={item}><input type="checkbox" checked={checkedPrepItems.includes(index)} onChange={(event) => setCheckedPrepItems((items) => event.target.checked ? [...items, index] : items.filter((value) => value !== index))} /><span>{item}</span></label>)}
           </div>
         </section>
-        <footer className="page-footer"><span>Legal Copilot · Academic prototype v0.5</span><span>Information support only · Not legal advice · Demo lawyer data only</span></footer>
+        <footer className="page-footer"><span>Legal Copilot · Academic prototype v0.6</span><span>Information support only · Not legal advice · Demo lawyer data only</span></footer>
       </main>
     </div>
   );
