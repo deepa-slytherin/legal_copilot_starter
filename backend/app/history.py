@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,6 +18,24 @@ class HistoryCreate(BaseModel):
     question: str = Field(min_length=5, max_length=1000)
     answer_summary: str | None = Field(default=None, max_length=4000)
     result_status: str = Field(min_length=2, max_length=40)
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def trim_question(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("answer_summary", mode="before")
+    @classmethod
+    def trim_answer_summary(cls, value: object) -> object:
+        if isinstance(value, str):
+            cleaned = value.strip()
+            return cleaned or None
+        return value
+
+    @field_validator("result_status", mode="before")
+    @classmethod
+    def trim_result_status(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class HistoryItem(BaseModel):
