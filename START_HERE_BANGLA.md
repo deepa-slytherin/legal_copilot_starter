@@ -1,8 +1,8 @@
 # Legal Copilot — শুরু করার গাইড (Windows / PowerShell)
 
-এই branch-এর prototype version হলো **v0.5.0**। এতে React/Vite frontend, FastAPI backend, SQLite database, user authentication, lawyer directory demo, private question history এবং legal preparation tools আছে।
+এই branch-এর prototype version হলো **v0.6.0**। এতে React/Vite frontend, FastAPI backend, SQLite database, user authentication, lawyer directory demo, private question history, document text assistant, সীমিত Bangla legal Q&A, admin source management এবং legal preparation tools আছে।
 
-সম্পূর্ণ feature scope, API list, privacy design, limitations এবং test checklist দেখতে [PROJECT_DOCUMENTATION_v0.5.md](./PROJECT_DOCUMENTATION_v0.5.md) পড়ো।
+সম্পূর্ণ feature scope, API list, privacy design, admin setup, limitations এবং test checklist দেখতে [PROJECT_DOCUMENTATION_v0.5.md](./PROJECT_DOCUMENTATION_v0.5.md) পড়ো।
 
 ## ১) Project folder
 
@@ -53,7 +53,30 @@ npm run dev
 
 Terminal-এ যে URL দেখাবে (সাধারণত http://localhost:5173), সেটি browser-এ খোলো। Frontend server আগে থেকেই চালু থাকলে নতুন করে আরেকটি Vite server চালাবে না; existing tab refresh করো।
 
-## ৪) নতুন feature কীভাবে check করবে
+## ৪) Document Assistant, Bangla Q&A ও Admin Panel
+
+### Document Assistant
+- আগে একটি disposable test account দিয়ে sign in করো।
+- PDF, DOCX অথবা TXT file (সর্বোচ্চ ৫ MB) upload করো।
+- এটি extracted overview, key text points এবং কয়েকটি keyword review prompt দেখাবে।
+- ফাইল server-এ স্থায়ীভাবে save হয় না; request চলাকালে memory-তে process হয়।
+- Scanned PDF/OCR, AI legal review বা legal risk score নেই। Real confidential client document upload কোরো।
+
+### Bangla Legal Q&A
+- Q&A box-এ supported lease-law বিষয়ে বাংলা প্রশ্ন লিখতে পারো।
+- Bangla matching একটি ছোট curated vocabulary এবং prewritten Bangla note ব্যবহার করে।
+- এটি general-purpose Bangla AI assistant বা LLM নয়; corpus এখনও Transfer of Property Act, 1882-এর নির্বাচিত lease provisions-এ সীমিত।
+
+### Admin Panel
+1. Backend চালুর আগে backend/.env-এ একটি unique ADMIN_EMAIL এবং কমপক্ষে ১২-character ADMIN_PASSWORD যোগ করো। Optional ADMIN_FULL_NAME-ও দেওয়া যায়।
+2. Public registration দিয়ে admin role পাওয়া যায় না; .env configuration থেকেই first admin account তৈরি হয়।
+3. Backend restart করে ওই admin credentials দিয়ে sign in করো।
+4. Sidebar-এ Admin Panel দেখা গেলে supplementary source add, edit এবং deactivate করো।
+5. Existing normal user email-কে admin email হিসেবে ব্যবহার কোরো না; আগে থেকে regular account থাকলে নতুন unique email বেছে নাও।
+
+.env কখনো GitHub-এ push কোরো না। নতুন machine setup-এর জন্য backend/.env.example reference হিসেবে ব্যবহার করো; নিজের random SECRET_KEY তৈরি করে বসাতে হবে।
+
+## ৫) নতুন feature কীভাবে check করবে
 
 1. **Check backend** চাপো; Connected দেখানো উচিত।
 2. **Find a lawyer** section-এ sample profile load হওয়া উচিত।
@@ -66,7 +89,7 @@ Terminal-এ যে URL দেখাবে (সাধারণত http://localho
 9. Legal issue navigator, glossary এবং consultation checklist ব্যবহার করে দেখো।
 10. Legal corpus-এর বাইরে প্রশ্ন করলে insufficient-source response আসা উচিত।
 
-## ৫) API endpoint
+## ৬) API endpoint
 
 - `POST /api/auth/register` — account তৈরি
 - `POST /api/auth/login` — login / JWT
@@ -77,21 +100,28 @@ Terminal-এ যে URL দেখাবে (সাধারণত http://localho
 - `GET /api/history` — নিজের history দেখা
 - `DELETE /api/history/{history_id}` — নিজের একটি record delete
 - `DELETE /api/history` — নিজের সব history delete
-- `POST /api/questions/ask` — curated legal-source retrieval
+- `POST /api/questions/ask` — English or limited Bangla curated legal-source retrieval
+- `POST /api/documents/analyze` — authenticated PDF/DOCX/TXT in-memory text review
+- `GET /api/admin/sources` — admin-only list of supplementary sources
+- `POST /api/admin/sources` — admin-only add a supplementary source
+- `PUT /api/admin/sources/{source_id}` — admin-only edit a supplementary source
+- `DELETE /api/admin/sources/{source_id}` — admin-only deactivate a supplementary source
 
 API request/response দেখতে http://127.0.0.1:8000/docs খোলো।
 
-## ৬) গুরুত্বপূর্ণ সতর্কতা
+## ৭) গুরুত্বপূর্ণ সতর্কতা
 
 - Lawyer profiles ও fee সম্পূর্ণ fictional demo data; বাস্তব lawyer, credential, market fee বা available appointment হিসেবে দেখাবে না।
 - Lawyer booking/payment এখনো implemented নয়।
-- Q&A এখন keyword retrieval + curated source summary; LLM-generated answer বা vector RAG নয়।
+- Q&A এখন keyword retrieval + curated source summary; সীমিত Bangla term mapping ও stored Bangla notes আছে, কিন্তু LLM-generated answer বা vector RAG নয়।
+- Document assistant-এর output extractive ও keyword-based; এটি AI legal review নয়। Scanned PDF OCR নেই।
+- Admin Panel শুধু database-এ যোগ করা supplementary source entry manage করে; bundled JSON corpus read-only।
 - Legal corpus ছোট; এটি সম্পূর্ণ Bangladesh law database নয়।
 - Real client secret, password, OTP, NID বা sensitive legal documents এই academic prototype-এ দেবে না।
 - `.env`, `.venv`, `node_modules`, এবং SQLite `.db` file GitHub-এ push করবে না।
 - সব feature local machine-এ test করার পরই presentation-এ verified বলবে।
 
-## ৭) Production build check
+## ৮) Production build check
 
 Frontend terminal থেকে:
 
@@ -99,4 +129,4 @@ Frontend terminal থেকে:
 npm run build
 ```
 
-Detailed manual QA checklist ও architecture: [PROJECT_DOCUMENTATION_v0.5.md](./PROJECT_DOCUMENTATION_v0.5.md)
+Document assistant, Bangla Q&A এবং Admin Panel-এর নতুন flow local machine-এ validate করার পরই presentation-এ verified বলবে। Detailed manual QA checklist ও architecture: [PROJECT_DOCUMENTATION_v0.5.md](./PROJECT_DOCUMENTATION_v0.5.md)
