@@ -13,11 +13,24 @@
       "section_title": "Lease defined",
       "excerpt": "A lease of immoveable property is a transfer of a right to enjoy such property, made for a certain time, express or implied, or in perpetuity, in consideration of a price paid or promised, or of money, a share of crops, service or any other thing of value, to be rendered periodically or on specified occasions to the transferor by the transferee, who accepts the transfer on such terms. The transferor is called the lessor, the transferee is called the lessee, the price is called the premium, and the money, share, service or other thing so rendered is called the rent.",
       "plain_language_note": "Section 105 describes a lease as a transfer of the right to enjoy immovable property for a period or in perpetuity in return for a price or other value. It calls the transferor the lessor, the transferee the lessee, and periodic value given for the lease rent.",
-      "keywords": ["lease", "rental", "rent", "tenancy", "tenant", "landlord", "lessor", "lessee", "immovable property", "meaning", "definition"],
+      "keywords": [
+        "lease",
+        "rental",
+        "rent",
+        "tenancy",
+        "tenant",
+        "landlord",
+        "lessor",
+        "lessee",
+        "immovable property",
+        "meaning",
+        "definition"
+      ],
       "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
       "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
       "source_status": "official_source_seeded_for_academic_demo",
-      "accessed_on": "2026-11-28"
+      "accessed_on": "2026-11-28",
+      "plain_language_note_bn": "ধারা ১০৫ অনুযায়ী, ইজারা হলো নির্দিষ্ট সময়ের জন্য বা স্থায়ীভাবে স্থাবর সম্পত্তি ভোগ করার অধিকার হস্তান্তর, যার বিনিময়ে মূল্য বা অন্য কোনো প্রতিদান দেওয়া হয়। হস্তান্তরকারীকে lessor (ইজারাদাতা), গ্রহীতাকে lessee (ইজারাগ্রহীতা) এবং পর্যায়ক্রমে দেওয়া অর্থকে rent (ভাড়া) বলা হয়।"
     },
     {
       "chunk_id": "TPA1882-S106",
@@ -28,11 +41,28 @@
       "section_title": "Duration of certain leases in absence of written contract or local usage",
       "excerpt": "In the absence of a contract or local law or usage to the contrary, a lease of immoveable property for agricultural or manufacturing purposes shall be deemed to be a lease from year to year, terminable, on the part of either lessor or lessee, by six months' notice expiring with the end of a year of the tenancy; and a lease of immoveable property for any other purpose shall be deemed to be a lease from month to month, terminable, on the part of either lessor or lessee, by fifteen days' notice expiring with the end of a month of the tenancy. Every notice under this section must be in writing signed by or on behalf of the person giving it.",
       "plain_language_note": "Section 106 sets default lease-period and notice rules only where there is no contrary contract, local law or usage. It generally treats agricultural or manufacturing leases as year-to-year with six months' notice, and other-purpose leases as month-to-month with fifteen days' notice expiring at the end of a tenancy month. The section also requires the notice to be in writing and signed. The actual contract and applicable local law must be checked before applying this default rule.",
-      "keywords": ["lease", "rental", "rent", "tenancy", "tenant", "landlord", "duration", "term", "period", "month to month", "year to year", "notice", "termination", "terminate", "written notice"],
+      "keywords": [
+        "lease",
+        "rental",
+        "rent",
+        "tenancy",
+        "tenant",
+        "landlord",
+        "duration",
+        "term",
+        "period",
+        "month to month",
+        "year to year",
+        "notice",
+        "termination",
+        "terminate",
+        "written notice"
+      ],
       "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
       "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
       "source_status": "official_source_seeded_for_academic_demo",
-      "accessed_on": "2026-11-28"
+      "accessed_on": "2026-11-28",
+      "plain_language_note_bn": "ধারা ১০৬ অনুযায়ী, চুক্তি, স্থানীয় আইন বা প্রচলিত ব্যবহারে ভিন্ন কিছু না থাকলে কৃষি বা উৎপাদন কাজে ব্যবহৃত ইজারা বছর-থেকে-বছর হিসেবে ধরা হয় এবং ছয় মাসের লিখিত নোটিশ লাগে। অন্য উদ্দেশ্যের ইজারা মাস-থেকে-মাস হিসেবে ধরা হয় এবং ১৫ দিনের লিখিত নোটিশ লাগে, যা ভাড়ার মাসের শেষে কার্যকর হয়। নোটিশে স্বাক্ষর থাকতে হবে। নির্দিষ্ট চুক্তি ও প্রযোজ্য আইন যাচাই করা জরুরি।"
     },
     {
       "chunk_id": "TPA1882-S107",
@@ -43,11 +73,33 @@
       "section_title": "Leases how made",
       "excerpt": "A lease of immoveable property from year to year, or for any term exceeding one year, or reserving a yearly rent, can be made only by a registered instrument. All other leases of immoveable property may be made either by a registered instrument or by oral agreement accompanied by delivery of possession. Where a lease of immoveable property is made by a registered instrument, such instrument or, where there are more instruments than one, each such instrument shall be executed by both the lessor and the lessee.",
       "plain_language_note": "Section 107 requires a registered instrument for a lease from year to year, for a term exceeding one year, or reserving yearly rent. Other leases may be made either by a registered instrument or by an oral agreement accompanied by delivery of possession. If a lease is made by registered instrument, it must be executed by both the lessor and the lessee. The section contains a proviso concerning possible Government notifications, so the current applicable rules should be checked.",
-      "keywords": ["lease", "rental", "rent", "tenancy", "tenant", "landlord", "agreement", "contract", "written agreement", "registered", "registration", "registered instrument", "year", "one year", "yearly rent", "lessor", "lessee", "execution", "signature", "how made"],
+      "keywords": [
+        "lease",
+        "rental",
+        "rent",
+        "tenancy",
+        "tenant",
+        "landlord",
+        "agreement",
+        "contract",
+        "written agreement",
+        "registered",
+        "registration",
+        "registered instrument",
+        "year",
+        "one year",
+        "yearly rent",
+        "lessor",
+        "lessee",
+        "execution",
+        "signature",
+        "how made"
+      ],
       "source_url": "https://bdlaws.minlaw.gov.bd/act-48/section-print-16322.html",
       "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
       "source_status": "official_source_seeded_for_academic_demo",
-      "accessed_on": "2026-11-28"
+      "accessed_on": "2026-11-28",
+      "plain_language_note_bn": "ধারা ১০৭ অনুযায়ী, বছর-থেকে-বছর, এক বছরের বেশি মেয়াদের বা বাৎসরিক ভাড়া নির্ধারিত ইজারা নিবন্ধিত দলিলের মাধ্যমে করতে হয়। অন্যান্য ইজারা নিবন্ধিত দলিল অথবা দখল হস্তান্তরসহ মৌখিক চুক্তির মাধ্যমে হতে পারে। নিবন্ধিত দলিলে উভয় পক্ষের স্বাক্ষর প্রয়োজন। প্রযোজ্য সরকারি বিজ্ঞপ্তি ও বর্তমান নিয়ম যাচাই করা জরুরি।"
     },
     {
       "chunk_id": "TPA1882-S108-A",
@@ -58,11 +110,28 @@
       "section_title": "Rights and liabilities of the lessor",
       "excerpt": "The lessor is bound to disclose to the lessee any material defect in the property, with reference to its intended use, of which the former is and the latter is not aware, and which the latter could not with ordinary care discover. The lessor is bound, on the lessee's request, to put him in possession of the property. The lessor shall be deemed to contract with the lessee that, if the latter pays the rent reserved by the lease and performs the contracts binding on the lessee, he may hold the property during the time limited by the lease without interruption.",
       "plain_language_note": "Section 108(A)(a)-(c) describes certain lessor obligations, subject to the opening qualification in section 108: disclose material defects that the lessor knows and the lessee could not discover with ordinary care; put the lessee in possession on request; and allow continued possession during the lease term when the lessee pays the reserved rent and performs binding obligations.",
-      "keywords": ["lease", "rental", "landlord", "lessor", "tenant", "lessee", "obligation", "responsibility", "defect", "disclose", "possession", "rent", "payment", "rights", "liabilities"],
+      "keywords": [
+        "lease",
+        "rental",
+        "landlord",
+        "lessor",
+        "tenant",
+        "lessee",
+        "obligation",
+        "responsibility",
+        "defect",
+        "disclose",
+        "possession",
+        "rent",
+        "payment",
+        "rights",
+        "liabilities"
+      ],
       "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
       "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
       "source_status": "official_source_seeded_for_academic_demo",
-      "accessed_on": "2026-11-28"
+      "accessed_on": "2026-11-28",
+      "plain_language_note_bn": "ধারা ১০৮(ক)-এর নির্বাচিত বিধান অনুযায়ী, ইজারাদাতা এমন গুরুত্বপূর্ণ ত্রুটি জানাবেন যা তিনি জানেন কিন্তু ইজারাগ্রহীতা সাধারণ সতর্কতা অবলম্বন করেও জানতে পারতেন না। অনুরোধ করা হলে তিনি দখল বুঝিয়ে দেবেন। ইজারাগ্রহীতা ভাড়া পরিশোধ ও চুক্তির বাধ্যবাধকতা পালন করলে নির্ধারিত মেয়াদে শান্তিপূর্ণভাবে সম্পত্তি ভোগ করতে পারবেন।"
     },
     {
       "chunk_id": "TPA1882-S108-B",
@@ -73,11 +142,30 @@
       "section_title": "Selected rights and liabilities of the lessee",
       "excerpt": "The lessee is bound to pay or tender, at the proper time and place, the premium or rent to the lessor or his agent. The lessee is bound to keep, and on the termination of the lease to restore, the property in as good condition as it was at the time when he was put in possession, subject to reasonable wear and tear or irresistible force. The lessee must not use the property for a purpose other than that for which it was leased, commit destructive or permanently injurious acts, or, without the lessor's consent, erect a permanent structure except for agricultural purposes. On determination of the lease, the lessee is bound to put the lessor into possession of the property.",
       "plain_language_note": "Selected clauses in Section 108(B) describe lessee responsibilities: pay rent at the proper time and place; take reasonable care of the property and restore it subject to reasonable wear and tear or irresistible force; avoid using it for a different purpose or causing destructive damage; obtain the lessor's consent before erecting a permanent structure (except for agricultural purposes); and return possession when the lease ends. These are selected clauses, not the whole of Section 108.",
-      "keywords": ["lease", "rental", "tenant", "lessee", "rent", "payment", "property", "condition", "repair", "maintenance", "damage", "purpose", "permanent structure", "consent", "return possession", "responsibility", "obligation"],
+      "keywords": [
+        "lease",
+        "rental",
+        "tenant",
+        "lessee",
+        "rent",
+        "payment",
+        "property",
+        "condition",
+        "repair",
+        "maintenance",
+        "damage",
+        "purpose",
+        "permanent structure",
+        "consent",
+        "return possession",
+        "responsibility",
+        "obligation"
+      ],
       "source_url": "https://bdlaws.minlaw.gov.bd/act-48/act-chapter-print-164.html",
       "source_publisher": "Laws of Bangladesh — Legislative and Parliamentary Affairs Division, Ministry of Law, Justice and Parliamentary Affairs",
       "source_status": "official_source_seeded_for_academic_demo",
-      "accessed_on": "2026-11-28"
+      "accessed_on": "2026-11-28",
+      "plain_language_note_bn": "ধারা ১০৮(খ)-এর নির্বাচিত বিধান অনুযায়ী, ইজারাগ্রহীতাকে নির্ধারিত সময় ও স্থানে ভাড়া দিতে হবে, যুক্তিসঙ্গত ক্ষয়ক্ষতি বাদে সম্পত্তির যত্ন নিতে হবে, অনুমতি ছাড়া স্থায়ী কাঠামো নির্মাণ বা ক্ষতিকর ব্যবহার করা যাবে না এবং ইজারা শেষ হলে দখল ফেরত দিতে হবে। এটি ধারাটির কয়েকটি নির্বাচিত বিধানের সারাংশ, সম্পূর্ণ ধারা নয়।"
     }
   ]
-}
+}\n
