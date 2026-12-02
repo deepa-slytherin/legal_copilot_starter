@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const API = 'http://127.0.0.1:8000';
 const issueGuides = [
@@ -65,7 +65,7 @@ export default function App() {
   const [districtFilter, setDistrictFilter] = useState('');
   const [modeFilter, setModeFilter] = useState('');
   const [maxFee, setMaxFee] = useState('');
-  const [compareIds, setCompareIds] = useState([]);
+  const [comparedLawyers, setComparedLawyers] = useState([]);
   const [selectedIssue, setSelectedIssue] = useState('rent');
   const [glossarySearch, setGlossarySearch] = useState('');
   const [checkedPrepItems, setCheckedPrepItems] = useState([]);
@@ -73,6 +73,7 @@ export default function App() {
   const [documentResult, setDocumentResult] = useState(null);
   const [documentError, setDocumentError] = useState('');
   const [documentBusy, setDocumentBusy] = useState(false);
+  const [documentInputKey, setDocumentInputKey] = useState(0);
   const [adminSources, setAdminSources] = useState([]);
   const [adminError, setAdminError] = useState('');
   const [adminMessage, setAdminMessage] = useState('');
@@ -127,7 +128,21 @@ export default function App() {
     } catch (error) { setAuthError(error.message || 'Could not authenticate.'); }
     finally { setAuthBusy(false); }
   }
-  function signOut() { setAuthToken(''); setCurrentUser(null); setHistory([]); setHistoryError(''); setHistorySaveMessage(''); setAdminSources([]); }
+  function signOut() {
+    setAuthToken('');
+    setCurrentUser(null);
+    setHistory([]);
+    setHistoryError('');
+    setHistorySaveMessage('');
+    setAdminSources([]);
+    setAdminError('');
+    setAdminMessage('');
+    resetAdminSourceForm();
+    setDocumentFile(null);
+    setDocumentResult(null);
+    setDocumentError('');
+    setDocumentInputKey((value) => value + 1);
+  }
 
   async function analyzeDocument(event) {
     event.preventDefault();
@@ -303,9 +318,10 @@ export default function App() {
     return () => controller.abort();
   }, [searchLawyer, expertiseFilter, districtFilter, modeFilter, maxFee]);
 
-  const comparedLawyers = useMemo(() => lawyers.filter((lawyer) => compareIds.includes(lawyer.id)), [lawyers, compareIds]);
-  function toggleCompare(id) {
-    setCompareIds((items) => items.includes(id) ? items.filter((item) => item !== id) : items.length < 3 ? [...items, id] : items);
+  function toggleCompare(lawyer) {
+    setComparedLawyers((items) => items.some((item) => item.id === lawyer.id)
+      ? items.filter((item) => item.id !== lawyer.id)
+      : items.length < 3 ? [...items, lawyer] : items);
   }
   const chosenIssue = issueGuides.find((issue) => issue.id === selectedIssue) || issueGuides[0];
   const filteredGlossary = glossary.filter((item) => (item[0] + ' ' + item[1]).toLowerCase().includes(glossarySearch.toLowerCase()));
@@ -380,7 +396,7 @@ export default function App() {
           <div className="privacy-note">Sign in before uploading. The application does not retain the upload after the request or save it to permanent document storage. The upload parser may use temporary spool storage while handling the request. Do not upload confidential client documents. This tool extracts text and flags terms for review; it does not provide legal advice.</div>
           <form className="document-form" onSubmit={analyzeDocument}>
             <label htmlFor="document-file">Choose a document</label>
-            <input id="document-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(event) => { setDocumentFile(event.target.files?.[0] || null); setDocumentResult(null); setDocumentError(''); }} />
+            <input key={documentInputKey} id="document-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(event) => { setDocumentFile(event.target.files?.[0] || null); setDocumentResult(null); setDocumentError(''); }} />
             <div className="form-footer"><span>{documentFile ? documentFile.name + ' · ' + Math.ceil(documentFile.size / 1024) + ' KB' : 'Supported formats: PDF, DOCX and TXT'}</span><button className="primary-button" type="submit" disabled={documentBusy || !documentFile}>{documentBusy ? 'Analysing...' : 'Analyse document'} <span>→</span></button></div>
           </form>
           {!authToken && <p className="small-muted">Sign in from the private history section before using this tool.</p>}
@@ -422,11 +438,11 @@ export default function App() {
               <div className="lawyer-meta"><strong>Mode</strong><span>{lawyer.consultation_modes.join(', ')}</span></div>
               <div className="fee-line"><strong>৳{lawyer.fee_amount.toLocaleString('en-BD')}</strong><span>{lawyer.fee_unit}</span></div>
               <p className="fee-note">{lawyer.fee_note}</p>
-              <button className={'compare-button ' + (compareIds.includes(lawyer.id) ? 'selected' : '')} onClick={() => toggleCompare(lawyer.id)} disabled={!compareIds.includes(lawyer.id) && compareIds.length >= 3}>{compareIds.includes(lawyer.id) ? '✓ Added to compare' : '＋ Compare profile'}</button>
+              <button className={'compare-button ' + (comparedLawyers.some((item) => item.id === lawyer.id) ? 'selected' : '')} onClick={() => toggleCompare(lawyer)} disabled={!comparedLawyers.some((item) => item.id === lawyer.id) && comparedLawyers.length >= 3}>{comparedLawyers.some((item) => item.id === lawyer.id) ? '✓ Added to compare' : '＋ Compare profile'}</button>
               <p className="verification-note">Status: {lawyer.verification_status.replaceAll('_', ' ')}</p>
             </article>)}
           </div>
-          {comparedLawyers.length > 0 && <div className="comparison-panel"><div className="comparison-header"><h3>Compare selected sample profiles ({comparedLawyers.length}/3)</h3><button className="text-button" onClick={() => setCompareIds([])}>Clear</button></div><div className="comparison-grid">
+          {comparedLawyers.length > 0 && <div className="comparison-panel"><div className="comparison-header"><h3>Compare selected sample profiles ({comparedLawyers.length}/3)</h3><button className="text-button" onClick={() => setComparedLawyers([])}>Clear</button></div><div className="comparison-grid">
             {comparedLawyers.map((lawyer) => <div className="comparison-item" key={lawyer.id}><strong>{lawyer.display_name}</strong><span>{lawyer.expertise.join(', ')}</span><span>{lawyer.experience_years} sample years</span><span>৳{lawyer.fee_amount.toLocaleString('en-BD')} / {lawyer.fee_unit}</span><span>{lawyer.district} · {lawyer.consultation_modes.join(', ')}</span></div>)}
           </div></div>}
         </section>
