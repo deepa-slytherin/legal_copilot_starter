@@ -120,7 +120,7 @@ async def analyze_document(
         "summary": summary[:1800],
         "key_points": key_points,
         "review_flags": _review_flags(text),
-        "processing_note": "The file is processed in memory for this request and is not stored in the application's database or file system.",
+        "processing_note": "The application does not retain the upload after this request or save it to the database or permanent document storage. The multipart upload layer may use temporary spool storage while handling the request.",
         "limitations": [
             "This is extractive text processing, not an AI-generated legal opinion.",
             "Flags are keyword-based review prompts, not findings that a clause is illegal or risky.",
