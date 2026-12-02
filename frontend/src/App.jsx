@@ -97,6 +97,11 @@ export default function App() {
     } finally { setChecking(false); }
   }
 
+  useEffect(() => {
+    // Run the development health check automatically after a page refresh.
+    checkBackend();
+  }, []);
+
   async function loadHistory(token) {
     setHistoryError('');
     try {
