@@ -145,7 +145,7 @@ async def ask_legal_question(request: LegalQuestionRequest, db: Session = Depend
         }
 
     answer = "\n\n".join(
-        f"{item['section']} — {item['plain_language_note']}"
+        f"{item['section']} — {(item.get('plain_language_note_bn') or item['plain_language_note']) if bangla_question else item['plain_language_note']}"
         for item in passages
     )
 
