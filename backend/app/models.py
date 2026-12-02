@@ -71,3 +71,28 @@ class LegalQuestionHistory(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
+
+
+
+class AdminLegalSource(Base):
+    """Additional legal-source entries managed by authenticated administrators."""
+
+    __tablename__ = "admin_legal_sources"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    act_title: Mapped[str] = mapped_column(String(180), nullable=False)
+    act_number: Mapped[str] = mapped_column(String(100), default="", nullable=False)
+    section: Mapped[str] = mapped_column(String(100), nullable=False)
+    section_title: Mapped[str] = mapped_column(String(220), nullable=False)
+    excerpt: Mapped[str] = mapped_column(Text, nullable=False)
+    plain_language_note: Mapped[str] = mapped_column(Text, nullable=False)
+    plain_language_note_bn: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    keywords_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    source_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    source_publisher: Mapped[str] = mapped_column(String(220), nullable=False)
+    source_status: Mapped[str] = mapped_column(String(80), default="admin_added_for_academic_demo", nullable=False)
+    accessed_on: Mapped[str] = mapped_column(String(10), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
