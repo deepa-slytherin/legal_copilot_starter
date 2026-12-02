@@ -62,7 +62,7 @@ class LegalQuestionRequest(BaseModel):
     question: str = Field(
         min_length=5,
         max_length=1000,
-        description="Legal question in English",
+        description="Legal question in English or Bangla",
     )
 
     @field_validator("question", mode="before")
@@ -114,7 +114,7 @@ async def list_sources(db: Session = Depends(get_db)):
 
 @app.post("/api/questions/ask")
 async def ask_legal_question(request: LegalQuestionRequest, db: Session = Depends(get_db)):
-    bangla_question = bool(re.search(r"[\\u0980-\\u09FF]", request.question))
+    bangla_question = bool(re.search(r"[\u0980-\u09FF]", request.question))
     passages = retrieve_passages(request.question, top_k=4, db=db)
 
     if not passages:
