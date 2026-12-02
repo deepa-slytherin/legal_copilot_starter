@@ -29,7 +29,7 @@ The system is not a law firm, legal marketplace, or substitute for professional 
 |---|---|---|
 | Frontend | React, Vite, JavaScript, CSS | Dashboard, legal Q&A form, lawyer directory, filters, comparison and preparation tools |
 | Backend | Python, FastAPI, Pydantic | REST API, request validation, authentication and data access |
-| ORM / database | SQLAlchemy, SQLite | Users, sample lawyer profiles and private question history |
+| ORM / database | SQLAlchemy, SQLite | Users, sample lawyer profiles, private question history and administrator-managed supplementary legal sources |
 | Authentication | Argon2 password hashing, JWT bearer token | Registration, login and authenticated endpoints |
 | Legal retrieval | Curated JSON corpus + keyword-overlap retrieval | Retrieve selected legal passages and metadata, including a small Bangla vocabulary and prewritten Bangla notes |
 | Document processing | pypdf, python-docx, Python text processing | Extract text from supported files and create a rule-based overview |
@@ -40,7 +40,7 @@ The system is not a law firm, legal marketplace, or substitute for professional 
 - Backend: `http://127.0.0.1:8000`
 - API documentation: `http://127.0.0.1:8000/docs`
 
-## 4. Implemented features in v0.5
+## 4. Implemented features in v0.6
 
 ### 4.1 Legal question retrieval
 - Accepts a legal question through `POST /api/questions/ask`.
@@ -98,7 +98,7 @@ Provides a tick-box checklist for arranging timelines, documents, evidence, ques
 ### 4.9 Document assistant (bounded academic demo)
 - POST /api/documents/analyze accepts an authenticated upload in PDF, DOCX or TXT format, up to 5 MB.
 - The endpoint extracts selectable text, returns an extractive overview, up to five text points, and keyword-based review prompts for common topics such as termination, payment, deposit, liability, renewal and dispute resolution.
-- Uploaded bytes are processed in memory for the request and are not saved to the application database or file system.
+- The application does not retain the upload after the request or save it to the database or permanent document storage. The multipart upload layer may use temporary spool storage while handling the request.
 - Scanned/image-only PDFs are not supported because OCR is not integrated. Only the first 50 PDF pages and first 60,000 extracted characters are analysed.
 - The output is not an AI summary, legal risk score, legal opinion or determination that a clause is unlawful. A matched term only prompts human review.
 
@@ -176,7 +176,7 @@ The SQLite database is created at `backend/data/legal_copilot.db` at runtime. Th
 - The local database file and environment files are ignored by Git.
 
 ### Current limitations and safeguards
-- Document content is not stored, so there is no document vault, document history, ownership-based document retrieval or document deletion workflow. The upload endpoint is an in-memory analysis request only.
+- Document content is not stored, so there is no document vault, document history, ownership-based document retrieval or document deletion workflow. The upload endpoint analyses each request and does not persist document contents; temporary upload buffering may occur during request handling.
 - No encryption-at-rest feature has been added to the SQLite database; do not store real sensitive legal documents or confidential case details in this academic demo.
 - Local development uses HTTP on localhost. A production deployment would require HTTPS, managed secrets, hardened CORS, monitoring, backups, data-retention rules, and a security review.
 - User-account deletion and automated history-retention expiry are not implemented.
@@ -198,7 +198,6 @@ The following items remain planned/future work:
 - Legal-source review/approval workflow, audit history and editing of the bundled JSON corpus from the UI.
 - Lawyer onboarding, identity/Bar Council verification, lawyer consent and profile management.
 - Real lawyer availability, appointment booking, chat, payment and refund workflows.
-- User document vault, document deletion, retention controls and stronger encrypted storage.
 - LLM integration, embeddings/vector retrieval, broad Bangla coverage, conversational answer generation and formal quality evaluation.
 - Production deployment, HTTPS, monitoring, backup and penetration/security testing.
 
