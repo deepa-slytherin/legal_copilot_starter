@@ -2,7 +2,7 @@
 
 এই branch-এর prototype version হলো **v0.6.0**। এতে React/Vite frontend, FastAPI backend, SQLite database, user authentication, lawyer directory demo, private question history, document text assistant, সীমিত Bangla legal Q&A, admin source management এবং legal preparation tools আছে।
 
-সম্পূর্ণ feature scope, API list, privacy design, admin setup, limitations এবং test checklist দেখতে [PROJECT_DOCUMENTATION_v0.5.md](./PROJECT_DOCUMENTATION_v0.5.md) পড়ো।
+সম্পূর্ণ feature scope, API list, privacy design, admin setup, limitations এবং test checklist দেখতে [PROJECT_DOCUMENTATION_v0.6.md](./PROJECT_DOCUMENTATION_v0.6.md) পড়ো।
 
 ## ১) Project folder
 
@@ -129,4 +129,4 @@ Frontend terminal থেকে:
 npm run build
 ```
 
-Document assistant, Bangla Q&A এবং Admin Panel-এর নতুন flow local machine-এ validate করার পরই presentation-এ verified বলবে। Detailed manual QA checklist ও architecture: [PROJECT_DOCUMENTATION_v0.5.md](./PROJECT_DOCUMENTATION_v0.5.md)
+Document assistant, Bangla Q&A এবং Admin Panel-এর নতুন flow local machine-এ validate করার পরই presentation-এ verified বলবে। Detailed manual QA checklist ও architecture: [PROJECT_DOCUMENTATION_v0.6.md](./PROJECT_DOCUMENTATION_v0.6.md)
