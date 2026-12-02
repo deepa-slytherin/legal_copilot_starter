@@ -23,6 +23,34 @@ STOP_WORDS = {
     "please", "explain", "tell", "me", "rule", "rules",
 }
 
+BANGLA_QUERY_TERMS = {
+    "ভাড়া": {"rent", "rental", "lease", "tenancy"},
+    "ভাড়া": {"rent", "rental", "lease", "tenancy"},
+    "বাড়িওয়ালা": {"landlord", "lessor", "lease"},
+    "বাড়িওয়ালা": {"landlord", "lessor", "lease"},
+    "মালিক": {"landlord", "lessor", "property"},
+    "ভাড়াটিয়া": {"tenant", "lessee", "tenancy", "lease"},
+    "ভাড়াটিয়া": {"tenant", "lessee", "tenancy", "lease"},
+    "চুক্তি": {"agreement", "contract", "lease", "instrument"},
+    "ইজারা": {"lease", "rental", "rent"},
+    "নোটিশ": {"notice", "written", "terminate"},
+    "বাতিল": {"terminate", "termination", "notice"},
+    "শেষ": {"terminate", "termination", "end"},
+    "উচ্ছেদ": {"terminate", "termination", "notice"},
+    "দিন": {"duration", "notice", "month"},
+    "মাস": {"duration", "month", "term"},
+    "বছর": {"duration", "year", "term"},
+    "নিবন্ধন": {"register", "registered", "registration", "instrument"},
+    "রেজিস্ট্রি": {"register", "registered", "registration", "instrument"},
+    "দলিল": {"deed", "instrument", "document"},
+    "জমি": {"property", "immovable"},
+    "সম্পত্তি": {"property", "immovable"},
+    "মেরামত": {"repair", "maintenance", "defect"},
+    "দায়িত্ব": {"responsibility", "obligation", "liability"},
+    "দায়িত্ব": {"responsibility", "obligation", "liability"},
+    "অধিকার": {"rights", "liability"},
+}
+
 SINGULAR_MAP = {
     "agreements": "agreement", "contracts": "contract", "leases": "lease",
     "rentals": "rental", "tenants": "tenant", "landlords": "landlord",
@@ -57,6 +85,10 @@ def tokenize(text: str) -> set[str]:
         normalized = SINGULAR_MAP.get(word, word)
         if len(normalized) > 1 and normalized not in STOP_WORDS:
             result.add(normalized)
+
+    bangla_words = re.findall(r"[\\u0980-\\u09FF]+", text)
+    for word in bangla_words:
+        result.update(BANGLA_QUERY_TERMS.get(word, set()))
     return result
 
 
@@ -67,14 +99,44 @@ def expand_terms(terms: set[str]) -> set[str]:
     return expanded
 
 
-def load_sources(path: Path | None = None) -> list[dict[str, Any]]:
+def load_sources(path: Path | None = None, db: Session | None = None) -> list[dict[str, Any]]:
     source_path = path or DATA_PATH
     with source_path.open("r", encoding="utf-8") as file:
         payload = json.load(file)
-    return payload.get("chunks", [])
+    chunks = payload.get("chunks", [])
+
+    if db is not None:
+        # Import inside the function to avoid model/database import cycles.
+        from app.models import AdminLegalSource
+
+        managed_rows = db.scalars(
+            select(AdminLegalSource).where(AdminLegalSource.is_active.is_(True))
+        ).all()
+        for row in managed_rows:
+            try:
+                keywords = json.loads(row.keywords_json)
+            except (TypeError, json.JSONDecodeError):
+                keywords = []
+            chunks.append({
+                "chunk_id": f"ADMIN-SOURCE-{row.id}",
+                "source_id": f"ADMIN-SOURCE-{row.id}",
+                "act_title": row.act_title,
+                "act_number": row.act_number,
+                "section": row.section,
+                "section_title": row.section_title,
+                "excerpt": row.excerpt,
+                "plain_language_note": row.plain_language_note,
+                "plain_language_note_bn": row.plain_language_note_bn,
+                "keywords": keywords,
+                "source_url": row.source_url,
+                "source_publisher": row.source_publisher,
+                "source_status": row.source_status,
+                "accessed_on": row.accessed_on,
+            })
+    return chunks
 
 
-def retrieve_passages(question: str, top_k: int = 3, path: Path | None = None) -> list[dict[str, Any]]:
+def retrieve_passages(question: str, top_k: int = 3, path: Path | None = None, db: Session | None = None) -> list[dict[str, Any]]:
     """Rank source chunks using exact query terms plus controlled synonym matches.
 
     The score is a retrieval heuristic for an academic demo, not an accuracy score.
@@ -87,7 +149,7 @@ def retrieve_passages(question: str, top_k: int = 3, path: Path | None = None) -
         return []
 
     ranked: list[dict[str, Any]] = []
-    for chunk in load_sources(path):
+    for chunk in load_sources(path, db=db):
         searchable = " ".join([
             chunk.get("act_title", ""),
             chunk.get("section_title", ""),
