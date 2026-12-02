@@ -8,6 +8,9 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 from typing import Any
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "legal_sources.json"
@@ -86,9 +89,9 @@ def tokenize(text: str) -> set[str]:
         if len(normalized) > 1 and normalized not in STOP_WORDS:
             result.add(normalized)
 
-    bangla_words = re.findall(r"[\\u0980-\\u09FF]+", text)
-    for word in bangla_words:
-        result.update(BANGLA_QUERY_TERMS.get(word, set()))
+    for bangla_term, related_terms in BANGLA_QUERY_TERMS.items():
+        if bangla_term in text:
+            result.update(related_terms)
     return result
 
 
