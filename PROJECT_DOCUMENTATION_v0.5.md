@@ -1,15 +1,15 @@
 # Legal Copilot — Project Documentation
 
 **Project title:** Legal Copilot: A Bangladesh-Focused Legal Information and Document Assistance System  
-**Version:** 0.5.0 (academic prototype)  
-**Technology:** React + Vite, FastAPI, SQLAlchemy, SQLite  
+**Version:** 0.6.0 (academic prototype)  
+**Technology:** React + Vite, FastAPI, SQLAlchemy, SQLite, pypdf, python-docx, python-multipart  
 **Repository branch:** `feature/lawyer-directory-privacy`
 
 ---
 
 ## 1. Project overview
 
-Legal Copilot is an academic software engineering prototype designed to make selected Bangladesh legal information easier to explore. The current implementation combines a small curated legal-question retrieval demo with account authentication, private question history, a searchable demonstration lawyer directory, and preparation tools.
+Legal Copilot is an academic software engineering prototype designed to make selected Bangladesh legal information easier to explore. The current implementation combines a small curated legal-question retrieval demo with account authentication, private question history, a searchable demonstration lawyer directory, preparation tools, basic Bangla query matching, authenticated document text review, and an administrator-only supplementary source manager.
 
 The system is not a law firm, legal marketplace, or substitute for professional legal advice. The lawyer directory currently contains fictional sample profiles and illustrative fees only. It does not contain verified real lawyers and it does not support appointment booking or payment.
 
@@ -21,6 +21,7 @@ The system is not a law firm, legal marketplace, or substitute for professional 
 - Keep saved question history private to the authenticated account owner.
 - Demonstrate lawyer discovery filters, expertise tags, consultation modes, fee units, and profile comparison without misrepresenting sample data as real.
 - Help users organise documents and questions before consulting a qualified legal professional.
+- Demonstrate bounded document text extraction, a limited Bangla legal query workflow, and administrator-controlled supplementary source entries.
 
 ## 3. Technology architecture
 
@@ -30,7 +31,9 @@ The system is not a law firm, legal marketplace, or substitute for professional 
 | Backend | Python, FastAPI, Pydantic | REST API, request validation, authentication and data access |
 | ORM / database | SQLAlchemy, SQLite | Users, sample lawyer profiles and private question history |
 | Authentication | Argon2 password hashing, JWT bearer token | Registration, login and authenticated endpoints |
-| Legal retrieval | Curated JSON corpus + keyword-overlap retrieval | Retrieve selected legal passages and metadata |
+| Legal retrieval | Curated JSON corpus + keyword-overlap retrieval | Retrieve selected legal passages and metadata, including a small Bangla vocabulary and prewritten Bangla notes |
+| Document processing | pypdf, python-docx, Python text processing | Extract text from supported files and create a rule-based overview |
+| Admin source management | FastAPI role checks + SQLAlchemy | Add, edit and deactivate supplementary legal-source entries |
 
 **Development URLs**
 - Frontend: `http://localhost:5173`
@@ -46,6 +49,7 @@ The system is not a law firm, legal marketplace, or substitute for professional 
 - Returns matched section notes and source metadata when relevant passages are found.
 - Returns an `insufficient_source` response when the current corpus has no adequate match.
 - Displays a legal information disclaimer and prototype limitations.
+- Accepts English questions and a limited set of Bangla legal expressions. For supported Bangla questions, it returns prewritten Bangla notes stored alongside the selected corpus entries.
 
 **Important technical limitation:** this is not an LLM-generated answer system. The current answer is assembled from curated plain-language notes attached to retrieved passages. The retrieval method is keyword overlap, not embedding/vector search.
 
@@ -90,6 +94,27 @@ Provides searchable plain-language explanations of selected common legal terms f
 ### 4.8 Lawyer consultation preparation checklist
 Provides a tick-box checklist for arranging timelines, documents, evidence, questions about fees, professional status, and next steps before a consultation.
 
+
+### 4.9 Document assistant (bounded academic demo)
+- POST /api/documents/analyze accepts an authenticated upload in PDF, DOCX or TXT format, up to 5 MB.
+- The endpoint extracts selectable text, returns an extractive overview, up to five text points, and keyword-based review prompts for common topics such as termination, payment, deposit, liability, renewal and dispute resolution.
+- Uploaded bytes are processed in memory for the request and are not saved to the application database or file system.
+- Scanned/image-only PDFs are not supported because OCR is not integrated. Only the first 50 PDF pages and first 60,000 extracted characters are analysed.
+- The output is not an AI summary, legal risk score, legal opinion or determination that a clause is unlawful. A matched term only prompts human review.
+
+### 4.10 Bangla legal Q&A (limited corpus)
+- POST /api/questions/ask accepts Bangla text as well as English text.
+- A curated mapping translates selected Bangla words/phrases (for example, rental, tenant, agreement, notice and registration terms) into the English keyword vocabulary used by the demo corpus.
+- For matched entries, the application returns stored Bangla plain-language notes. This is not machine translation, a general-purpose Bangla assistant or an LLM.
+- The source corpus remains limited to selected provisions of the Transfer of Property Act, 1882. Source excerpts remain in the language stored in the corpus.
+
+### 4.11 Administrator-only supplementary source management
+- The Admin Panel is shown only when the signed-in account has the admin role.
+- GET /api/admin/sources, POST /api/admin/sources, PUT /api/admin/sources/{source_id} and DELETE /api/admin/sources/{source_id} allow administrators to list, add, edit and deactivate database-managed supplementary entries.
+- Every endpoint requires a valid JWT and an admin role. A normal user receives HTTP 403.
+- The bundled JSON demonstration corpus is read-only in this version; the panel manages additional database entries and does not provide a source-review approval workflow.
+- An initial administrator can be provisioned using ADMIN_EMAIL, ADMIN_PASSWORD and optional ADMIN_FULL_NAME values in backend/.env. The password must be at least 12 characters. Public registration cannot assign the admin role. Use a unique email that is not already registered as a normal user.
+
 ## 5. API endpoint reference
 
 | Method | Endpoint | Authentication | Purpose |
@@ -97,7 +122,12 @@ Provides a tick-box checklist for arranging timelines, documents, evidence, ques
 | GET | `/` | No | Basic backend status |
 | GET | `/api/health` | No | Health check and loaded corpus count |
 | GET | `/api/sources` | No | List loaded legal-source metadata |
-| POST | `/api/questions/ask` | No | Retrieve relevant curated passages |
+| POST | `/api/questions/ask` | No | Retrieve curated passages using English or limited Bangla term matching |
+| POST | `/api/documents/analyze` | Bearer token | Extract and review PDF, DOCX or TXT content in memory |
+| GET | `/api/admin/sources` | Admin bearer token | List supplementary source entries |
+| POST | `/api/admin/sources` | Admin bearer token | Add a supplementary source entry |
+| PUT | `/api/admin/sources/{source_id}` | Admin bearer token | Edit a supplementary source entry |
+| DELETE | `/api/admin/sources/{source_id}` | Admin bearer token | Deactivate a supplementary source entry |
 | POST | `/api/auth/register` | No | Register a user |
 | POST | `/api/auth/login` | No | Login and obtain JWT |
 | GET | `/api/auth/me` | Bearer token | Current user profile |
@@ -123,6 +153,11 @@ Provides a tick-box checklist for arranging timelines, documents, evidence, ques
 - `id`, `user_id`, `question`, `answer_summary`, `result_status`, `created_at`
 - `user_id` references `users.id`; application queries enforce owner-only access.
 
+### AdminLegalSource
+- `id`, `act_title`, `act_number`, `section`, `section_title`, `excerpt`
+- `plain_language_note`, `plain_language_note_bn`, `keywords_json`, `source_url`, `source_publisher`, `source_status`, `accessed_on`, `is_active`, `created_at`
+- Stores supplementary source records created by administrators. The built-in JSON corpus remains bundled and read-only through the Admin Panel.
+
 The SQLite database is created at `backend/data/legal_copilot.db` at runtime. This database file is excluded from Git by `.gitignore`.
 
 ## 7. Privacy and security design
@@ -134,11 +169,14 @@ The SQLite database is created at `backend/data/legal_copilot.db` at runtime. Th
 - Private history endpoints require authentication.
 - History read, single-delete and bulk-delete operations are scoped to the current user ID.
 - The API does not expose a general admin endpoint for reading users' private question history.
+- Supplementary source-management endpoints require both authentication and the admin role.
+- The initial admin account is created only from explicit environment configuration; public registration cannot set the role.
+- Document analysis requires authentication and processes upload content in memory without persisting it.
 - The frontend holds the access token in React state for the current page session; it does not persist it in browser local storage.
 - The local database file and environment files are ignored by Git.
 
 ### Current limitations and safeguards
-- The prototype does not yet include user document upload/storage, so document ownership and document deletion are not implemented.
+- Document content is not stored, so there is no document vault, document history, ownership-based document retrieval or document deletion workflow. The upload endpoint is an in-memory analysis request only.
 - No encryption-at-rest feature has been added to the SQLite database; do not store real sensitive legal documents or confidential case details in this academic demo.
 - Local development uses HTTP on localhost. A production deployment would require HTTPS, managed secrets, hardened CORS, monitoring, backups, data-retention rules, and a security review.
 - User-account deletion and automated history-retention expiry are not implemented.
@@ -155,18 +193,27 @@ The SQLite database is created at `backend/data/legal_copilot.db` at runtime. Th
 
 ## 9. Features not implemented yet
 
-The following items must remain labelled as planned/future work until developed and tested:
-- Document upload, extraction, summarisation and risk-flagging.
-- Admin source-management interface and source version approval workflow.
+The following items remain planned/future work:
+- OCR for scanned/image-only files, advanced table/layout extraction, durable private document vault, document history and deletion.
+- Legal-source review/approval workflow, audit history and editing of the bundled JSON corpus from the UI.
 - Lawyer onboarding, identity/Bar Council verification, lawyer consent and profile management.
 - Real lawyer availability, appointment booking, chat, payment and refund workflows.
 - User document vault, document deletion, retention controls and stronger encrypted storage.
-- LLM integration, embeddings/vector retrieval, multilingual/Bangla legal answer generation and evaluation.
+- LLM integration, embeddings/vector retrieval, broad Bangla coverage, conversational answer generation and formal quality evaluation.
 - Production deployment, HTTPS, monitoring, backup and penetration/security testing.
 
 ## 10. Local setup (Windows / PowerShell)
 
 ### Backend
+Before starting the backend, the optional administrator account can be configured in backend/.env (never commit this file):
+
+```dotenv
+ADMIN_FULL_NAME=Legal Copilot Admin
+ADMIN_EMAIL=use-a-new-admin-email@example.com
+ADMIN_PASSWORD=replace-with-a-unique-password-at-least-12-characters
+```
+Choose a unique email that is not already registered as a regular user. Restart the backend after changing .env. The application creates the admin account at startup if it does not already exist. These example values are placeholders, not credentials.
+
 Open a terminal in the project root:
 
 ```powershell
@@ -208,11 +255,23 @@ Open the local Vite address shown in the terminal (normally `http://localhost:51
 8. Delete one saved item and then test **Delete all** with disposable data.
 9. Sign out, register/sign in as another disposable user, and confirm the first user's history is not shown.
 10. Test a question outside the small legal corpus and confirm an insufficient-source response.
-11. Run the frontend production build with `npm run build`.
+11. Run the frontend production build with npm run build.
+12. Sign in and upload a disposable TXT, DOCX or PDF test file; confirm summary, key points and review prompts appear. Do not upload confidential documents.
+13. Ask a supported Bangla lease-law question and confirm the response uses a Bangla curated note.
+14. Configure a unique administrator in backend/.env, restart the API, sign in as that administrator and check the Admin Panel.
+15. Add a clearly labelled sample source through the Admin Panel, ask a question that uses its keywords, then edit and deactivate the sample source.
+16. Sign in as an ordinary user and confirm the admin endpoints return HTTP 403.
 
-**Important:** API and UI code have been committed to the feature branch, but tests must still be run in the local Windows environment before the work is described as fully verified.
+**Important:** v0.6 code is committed to the feature branch. The earlier v0.5 frontend build and existing Q&A/history flows were checked by the project owner; the new v0.6 document, Bangla and admin flows still require local Windows runtime validation before being described as verified.
 
 ## 12. Version history
+
+### v0.6.0 — Document, Bangla and admin tools
+- Added authenticated PDF, DOCX and TXT text extraction with an extractive overview and keyword-based review prompts.
+- Added limited Bangla keyword mapping and curated Bangla notes for the existing lease-law corpus.
+- Added admin-only supplementary legal-source list/create/update/deactivate APIs and dashboard UI.
+- Added optional environment-configured admin bootstrap; public registration still cannot assign the admin role.
+- New v0.6 document, Bangla and admin flows require local Windows runtime validation.
 
 ### v0.5.0 — Lawyer directory and privacy prototype
 - Added lawyer profile and private question-history data models.
