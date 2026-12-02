@@ -60,7 +60,7 @@ Terminal-এ যে URL দেখাবে (সাধারণত http://localho
 - PDF, DOCX অথবা TXT file (সর্বোচ্চ ৫ MB) upload করো।
 - এটি extracted overview, key text points এবং কয়েকটি keyword review prompt দেখাবে।
 - ফাইল application database বা permanent document storage-এ রাখা হয় না। Upload parser request চলাকালে temporary spool storage ব্যবহার করতে পারে; request শেষে application এটি retain করে না।
-- Scanned PDF/OCR, AI legal review বা legal risk score নেই। Real confidential client document upload কোরো।
+- Scanned PDF/OCR, AI legal review বা legal risk score নেই। Real confidential client document upload কোরো না।
 
 ### Bangla Legal Q&A
 - Q&A box-এ supported lease-law বিষয়ে বাংলা প্রশ্ন লিখতে পারো।
@@ -71,7 +71,7 @@ Terminal-এ যে URL দেখাবে (সাধারণত http://localho
 1. Backend চালুর আগে backend/.env-এ একটি unique ADMIN_EMAIL এবং কমপক্ষে ১২-character ADMIN_PASSWORD যোগ করো। Optional ADMIN_FULL_NAME-ও দেওয়া যায়।
 2. Public registration দিয়ে admin role পাওয়া যায় না; .env configuration থেকেই first admin account তৈরি হয়।
 3. Backend restart করে ওই admin credentials দিয়ে sign in করো।
-4. Sidebar-এ Admin Panel দেখা গেলে supplementary source add, edit এবং deactivate করো।
+4. Sidebar-এ Admin Panel দেখা গেলে supplementary source add, edit এবং deactivate করতে পারবে। Test করার সময় কেবল clearly labelled কাল্পনিক source ব্যবহার করো।
 5. Existing normal user email-কে admin email হিসেবে ব্যবহার কোরো না; আগে থেকে regular account থাকলে নতুন unique email বেছে নাও।
 
 .env কখনো GitHub-এ push কোরো না। নতুন machine setup-এর জন্য backend/.env.example reference হিসেবে ব্যবহার করো; নিজের random SECRET_KEY তৈরি করে বসাতে হবে।
