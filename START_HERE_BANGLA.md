@@ -59,7 +59,7 @@ Terminal-এ যে URL দেখাবে (সাধারণত http://localho
 - আগে একটি disposable test account দিয়ে sign in করো।
 - PDF, DOCX অথবা TXT file (সর্বোচ্চ ৫ MB) upload করো।
 - এটি extracted overview, key text points এবং কয়েকটি keyword review prompt দেখাবে।
-- ফাইল server-এ স্থায়ীভাবে save হয় না; request চলাকালে memory-তে process হয়।
+- ফাইল application database বা permanent document storage-এ রাখা হয় না। Upload parser request চলাকালে temporary spool storage ব্যবহার করতে পারে; request শেষে application এটি retain করে না।
 - Scanned PDF/OCR, AI legal review বা legal risk score নেই। Real confidential client document upload কোরো।
 
 ### Bangla Legal Q&A
