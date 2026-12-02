@@ -71,7 +71,7 @@ The system is not a law firm, legal marketplace, or substitute for professional 
 - Supports query filters: `q`, `expertise`, `district`, `mode`, and `max_fee`.
 - `GET /api/lawyers/{lawyer_id}` returns a selected profile.
 - Profile fields include expertise, sample experience, district, court label, languages, consultation mode, fee amount, fee unit, fee note, and verification status.
-- The frontend supports comparing up to three sample profiles.
+- The frontend supports comparing up to three sample profiles. Selected comparison snapshots remain available while the user changes directory filters.
 - The sample profiles are seeded with names such as “Demo Lawyer 01” and are fictional. All fees are illustrative BDT sample amounts; they are not real quotes.
 - Verification status is `demo_unverified`. No professional registration or identity check has been performed.
 - No booking, messaging, payment, or appointment confirmation is implemented.
@@ -173,6 +173,8 @@ The SQLite database is created at `backend/data/legal_copilot.db` at runtime. Th
 - The initial admin account is created only from explicit environment configuration; public registration cannot set the role.
 - Document analysis requires authentication and processes upload content in memory without persisting it.
 - The frontend holds the access token in React state for the current page session; it does not persist it in browser local storage.
+- Signing out clears the current document file selection and document-analysis result from the interface.
+- History question and result-status fields are trimmed and validated before storage; whitespace-only questions are rejected.
 - The local database file and environment files are ignored by Git.
 
 ### Current limitations and safeguards
@@ -242,7 +244,31 @@ npm run dev
 
 Open the local Vite address shown in the terminal (normally `http://localhost:5173`). Keep both terminals open.
 
-## 11. Manual verification checklist
+## 11. Automated tests and continuous integration
+
+The repository includes an isolated backend regression suite in `backend/tests`. It creates a fresh in-memory SQLite database per test and does not use the developer's local `backend/data/legal_copilot.db`.
+
+Install test dependencies and run the API suite from the project root:
+
+```powershell
+cd backend
+.\\.venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Automated coverage includes:
+- Health endpoint and bundled legal corpus loading.
+- English and supported Bangla Q&A plus insufficient-source fallback.
+- Registration, login, current-user endpoint and prevention of public admin-role assignment.
+- Private history owner isolation, cross-user deletion denial and whitespace validation.
+- Lawyer directory search, filters and profile detail.
+- Authenticated TXT, DOCX and PDF extraction, plus unsupported, empty and oversized upload validation.
+- Admin bootstrap, role authorization, source create/list/update/deactivate and access-date validation.
+
+GitHub Actions workflow `.github/workflows/ci.yml` runs the backend tests and the frontend production build on pushes and pull requests targeting `main` or `feature/lawyer-directory-privacy`. A workflow passing is the automated repository check; it does not replace manual testing in the Windows development environment or legal review of source content.
+
+## 12. Manual verification checklist
 
 1. Open `http://127.0.0.1:8000/docs` and confirm the API documentation loads.
 2. Open the frontend and use **Check backend**.
@@ -261,9 +287,9 @@ Open the local Vite address shown in the terminal (normally `http://localhost:51
 15. Add a clearly labelled sample source through the Admin Panel, ask a question that uses its keywords, then edit and deactivate the sample source.
 16. Sign in as an ordinary user and confirm the admin endpoints return HTTP 403.
 
-**Important:** v0.6 code is committed to the feature branch. The earlier v0.5 frontend build and existing Q&A/history flows were checked by the project owner; the new v0.6 document, Bangla and admin flows still require local Windows runtime validation before being described as verified.
+**Verification note:** The project owner has manually demonstrated backend health, English Q&A, supported Bangla Q&A, TXT document analysis, admin authentication, and creation/listing of a supplementary admin source. PDF/DOCX, update/deactivate, full lawyer filter/compare behavior, and user-to-user privacy isolation are covered by the automated suite and still need the CI result plus any desired local demonstration before being described as manually verified.
 
-## 12. Version history
+## 13. Version history
 
 ### v0.6.0 — Document, Bangla and admin tools
 - Added authenticated PDF, DOCX and TXT text extraction with an extractive overview and keyword-based review prompts.
