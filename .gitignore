@@ -7,3 +7,9 @@ __pycache__/
 .env.*
 !.env.example
 *.db
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+.ruff_cache/
+*.log
