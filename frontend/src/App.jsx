@@ -341,7 +341,50 @@ const bnTranslations = {
   'Online, In-person': 'অনলাইন, সরাসরি',
   'Online': 'অনলাইন',
   'In-person': 'সরাসরি',
-  'No matching term found.': 'মিলে এমন কোনো শব্দ পাওয়া যায়নি।'
+  'No matching term found.': 'মিলে এমন কোনো শব্দ পাওয়া যায়নি।',
+
+  'Choose interface language': 'ইন্টারফেসের ভাষা নির্বাচন করুন',
+  'Expertise filter': 'দক্ষতা অনুযায়ী ফিল্টার',
+  'District filter': 'জেলা অনুযায়ী ফিল্টার',
+  'Search legal glossary': 'আইনি শব্দকোষে খুঁজুন',
+  'user': 'ব্যবহারকারী',
+  'admin': 'অ্যাডমিন',
+  '✓ Added to compare': '✓ তুলনায় যোগ হয়েছে',
+  '＋ Compare profile': '＋ প্রোফাইল তুলনা করুন',
+  'Compare selected sample profiles (': 'নির্বাচিত নমুনা প্রোফাইল তুলনা করুন (',
+  '/3)': '/৩)',
+  'This is general legal information for learning, not legal advice. The source text and its current applicability should be checked with a qualified legal professional.': 'এটি শেখার উদ্দেশ্যে দেওয়া সাধারণ আইনি তথ্য, আইনি পরামর্শ নয়। মূল আইনের লেখা এবং বর্তমানে এর প্রযোজ্যতা যোগ্য আইন পেশাজীবীর মাধ্যমে যাচাই করুন।',
+  'The knowledge base is a small demonstration corpus, not a complete Bangladesh legal database.': 'এই তথ্যভান্ডারটি ছোট একটি ডেমো সংগ্রহ, বাংলাদেশের সব আইনের পূর্ণাঙ্গ ডেটাবেজ নয়।',
+  'The system uses keyword retrieval, not embedding/vector search.': 'সিস্টেমটি keyword matching ব্যবহার করে; embedding/vector search ব্যবহার করে না।',
+  'No LLM-generated answer is used in this prototype.': 'এই প্রোটোটাইপে LLM দিয়ে উত্তর তৈরি করা হয় না।',
+  'This demonstration uses simple keyword retrieval, not embedding/vector search.': 'এই ডেমোতে embedding/vector search নয়, সাধারণ keyword matching ব্যবহার করা হয়।',
+  'The answer consists of curated plain-language notes attached to retrieved passages; an LLM answer-generation component is not integrated.': 'উত্তরটি খুঁজে পাওয়া আইনি অংশের সঙ্গে যুক্ত সংরক্ষিত সহজ ভাষার ব্যাখ্যা দিয়ে তৈরি; LLM-ভিত্তিক উত্তর তৈরির ব্যবস্থা যুক্ত করা হয়নি।',
+  'The knowledge base covers selected lease provisions only, not all Bangladesh laws or all tenancy issues.': 'তথ্যভান্ডারে শুধু ভাড়াসংক্রান্ত কিছু নির্বাচিত ধারা রয়েছে; বাংলাদেশের সব আইন বা ভাড়াটিয়া-সংক্রান্ত সব বিষয় নেই।',
+  'Bangla question matching and responses use a small curated vocabulary and stored Bangla notes; this is not machine translation or an LLM.': 'বাংলা প্রশ্ন মেলানো ও উত্তর দেওয়ার জন্য সীমিত শব্দভান্ডার এবং সংরক্ষিত বাংলা ব্যাখ্যা ব্যবহার করা হয়; এটি machine translation বা LLM নয়।',
+  'The application does not retain the upload after this request or save it to the database or permanent document storage. The multipart upload layer may use temporary spool storage while handling the request.': 'এই অনুরোধ শেষ হলে অ্যাপ আপলোড করা ফাইল ধরে রাখে না এবং ডেটাবেজ বা স্থায়ী স্টোরেজে সংরক্ষণ করে না। অনুরোধ প্রক্রিয়াকরণের সময় multipart upload ব্যবস্থা অস্থায়ী spool storage ব্যবহার করতে পারে।',
+  'This is extractive text processing, not an AI-generated legal opinion.': 'এটি নথি থেকে লেখা বের করে প্রক্রিয়া করে; AI-তৈরি আইনি মতামত নয়।',
+  'Flags are keyword-based review prompts, not findings that a clause is illegal or risky.': 'চিহ্নিত বিষয়গুলো keyword-ভিত্তিক পর্যালোচনার ইঙ্গিত; কোনো ধারা বেআইনি বা ঝুঁকিপূর্ণ—এমন সিদ্ধান্ত নয়।',
+  'Scanned/image-only PDF OCR is not supported.': 'স্ক্যান করা বা শুধু ছবিযুক্ত PDF-এর OCR সমর্থিত নয়।',
+  'Only the first 50 PDF pages and first 60,000 extracted characters are analysed.': 'PDF-এর প্রথম ৫০ পৃষ্ঠা এবং বের করা প্রথম ৬০,০০০ অক্ষর পর্যন্ত বিশ্লেষণ করা হয়।',
+  'For academic demonstration only. Do not upload confidential client material. Ask a qualified lawyer to review the complete document.': 'শুধু একাডেমিক ডেমোর জন্য। গোপনীয় ক্লায়েন্ট নথি আপলোড করবেন না। সম্পূর্ণ নথি যোগ্য আইনজীবীকে দিয়ে পর্যালোচনা করান।',
+  'This topic appears in the text. Review the complete clause, conditions and applicable law with a qualified professional.': 'এই বিষয়টি নথির লেখায় পাওয়া গেছে। সম্পূর্ণ ধারা, শর্ত এবং প্রযোজ্য আইন যোগ্য পেশাজীবীর সঙ্গে পর্যালোচনা করুন।',
+  'Termination / notice': 'চুক্তি বাতিল / নোটিশ',
+  'Payment / late fee': 'পেমেন্ট / বিলম্ব ফি',
+  'Deposit / refund': 'জামানত / ফেরত',
+  'Liability / indemnity': 'দায়বদ্ধতা / ক্ষতিপূরণ',
+  'Renewal': 'চুক্তি নবায়ন',
+  'Dispute resolution': 'বিরোধ নিষ্পত্তি',
+  'Confidentiality / data': 'গোপনীয়তা / তথ্য',
+  'Only PDF, DOCX and TXT files are supported.': 'শুধু PDF, DOCX এবং TXT ফাইল সমর্থিত।',
+  'The uploaded file does not look like a valid PDF.': 'আপলোড করা ফাইলটি সঠিক PDF বলে মনে হচ্ছে না।',
+  'Password-protected PDFs are not supported.': 'পাসওয়ার্ড-সুরক্ষিত PDF সমর্থিত নয়।',
+  'The uploaded file does not look like a valid DOCX document.': 'আপলোড করা ফাইলটি সঠিক DOCX নথি বলে মনে হচ্ছে না।',
+  'The file could not be read. Check the file format and try again.': 'ফাইলটি পড়া যায়নি। ফাইলের ফরম্যাট পরীক্ষা করে আবার চেষ্টা করুন।',
+  'No selectable text was found. Scanned PDFs and image-only files need OCR, which this prototype does not include.': 'নির্বাচনযোগ্য কোনো লেখা পাওয়া যায়নি। স্ক্যান করা PDF বা শুধু ছবিযুক্ত ফাইল পড়তে OCR প্রয়োজন, যা এই প্রোটোটাইপে নেই।',
+  'The uploaded file is empty.': 'আপলোড করা ফাইলটি খালি।',
+  'File is too large. Maximum upload size is 5 MB.': 'ফাইলের আকার অনেক বড়। সর্বোচ্চ ৫ MB আপলোড করা যাবে।',
+  'This file type is not supported.': 'এই ফাইলের ধরন সমর্থিত নয়।'
+
 };
 
 function translateText(value, language) {
@@ -816,7 +859,10 @@ export default function App() {
       : items.length < 3 ? [...items, lawyer] : items);
   }
   const chosenIssue = issueGuides.find((issue) => issue.id === selectedIssue) || issueGuides[0];
-  const filteredGlossary = glossary.filter((item) => (item[0] + ' ' + item[1]).toLowerCase().includes(glossarySearch.toLowerCase()));
+  const filteredGlossary = glossary.filter((item) => {
+    const searchableText = item.concat(item.map((value) => translateText(value, language))).join(' ').toLowerCase();
+    return searchableText.includes(glossarySearch.toLowerCase());
+  });
 
   if (!currentUser || !authToken) {
     return (
@@ -905,7 +951,7 @@ export default function App() {
 
       <main className="main-content">
         <div id="overview" className="overview-content">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {activeSectionTitle}</div><div className="topbar-right"><span className="topbar-dot" /> Development environment <LanguagePicker language={language} setLanguage={setLanguage} /><span className="topbar-user">{currentUser.full_name} · {currentUser.role}</span><button type="button" className="text-button topbar-signout" onClick={signOut}>Sign out</button></div></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {activeSectionTitle}</div><LanguagePicker language={language} setLanguage={setLanguage} /><div className="topbar-right"><span className="topbar-dot" /> Development environment <span className="topbar-user">{currentUser.full_name} · {currentUser.role}</span><button type="button" className="text-button topbar-signout" onClick={signOut}>Sign out</button></div></header>
         <section className="welcome-section">
           <div className="eyebrow">YOUR LEGAL INFORMATION WORKSPACE</div>
           <h1>Clarity begins with<br /><span>the right information.</span></h1>
