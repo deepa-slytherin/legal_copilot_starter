@@ -1265,3 +1265,54 @@ button:disabled { cursor: not-allowed; }
   .lawyer-results-toolbar { align-items: flex-start; }
   .lawyer-empty-state { padding: 24px 14px; }
 }
+
+
+/* English / Bangla language selector and Bengali typography */
+.language-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid rgba(145, 165, 205, .22);
+  border-radius: 9px;
+  background: rgba(8, 16, 33, .56);
+  white-space: nowrap;
+}
+.language-picker > span {
+  padding: 0 6px;
+  color: var(--muted, #9aa8c1);
+  font-size: 10px;
+}
+.language-picker button {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: transparent;
+  color: var(--text-soft, #c1cbe0);
+  font: 600 10px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.language-picker button.active {
+  color: #fff;
+  background: linear-gradient(110deg, rgba(40, 96, 213, .42), rgba(189, 36, 85, .38));
+  border-color: rgba(220, 92, 137, .3);
+}
+.language-picker button:hover { color: #fff; }
+.auth-gate-card > .language-picker {
+  justify-content: flex-end;
+  margin-bottom: 22px;
+}
+.topbar-right > .language-picker { margin-left: 5px; }
+[data-language="bn"] {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', sans-serif;
+}
+[data-language="bn"] button,
+[data-language="bn"] input,
+[data-language="bn"] textarea,
+[data-language="bn"] select {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', sans-serif;
+}
+[data-language="bn"] .language-picker button { font-family: 'DM Sans', 'Hind Siliguri', sans-serif; }
+@media (max-width: 850px) {
+  .topbar-right > .language-picker { display: none; }
+}
