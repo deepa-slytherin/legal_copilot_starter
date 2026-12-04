@@ -323,6 +323,15 @@ export default function App() {
     } catch (error) { setHistoryError(error.message); }
   }
 
+  function resetLawyerFilters() {
+    setSearchLawyer('');
+    setExpertiseFilter('');
+    setDistrictFilter('');
+    setModeFilter('');
+    setMaxFee('');
+    setComparedLawyers([]);
+  }
+
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams();
@@ -333,9 +342,21 @@ export default function App() {
     if (maxFee !== '') params.set('max_fee', maxFee);
     setLawyerLoading(true); setLawyerError('');
     fetch(API + '/api/lawyers?' + params.toString(), { signal: controller.signal })
-      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.detail || 'Could not load directory.'); setLawyers(data); })
-      .catch((error) => { if (error.name !== 'AbortError') setLawyerError(error.message); })
-      .finally(() => setLawyerLoading(false));
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Could not load directory.');
+        setLawyers(data);
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setLawyerError(error.message || 'Could not load directory.');
+          setLawyers([]);
+        }
+      })
+      .finally(() => {
+        // An older aborted request must not hide the loading state of a newer search.
+        if (!controller.signal.aborted) setLawyerLoading(false);
+      });
     return () => controller.abort();
   }, [searchLawyer, expertiseFilter, districtFilter, modeFilter, maxFee]);
 
@@ -536,15 +557,41 @@ export default function App() {
           <Heading kicker="LAWYER DISCOVERY" title="Find a lawyer by expertise" note="Fictional demonstration profiles only" />
           <div className="directory-warning">Demo directory: every profile and fee below is fictional sample data. No real lawyer is listed or verified, and no appointment or payment can be made through this prototype.</div>
           <div className="filter-grid">
-            <input aria-label="Search lawyer" value={searchLawyer} onChange={(event) => setSearchLawyer(event.target.value)} placeholder="Search name or legal topic" />
+            <div className="lawyer-search-control">
+              <input
+                type="search"
+                aria-label="Search lawyer by name or legal topic"
+                value={searchLawyer}
+                onChange={(event) => setSearchLawyer(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Escape') setSearchLawyer(''); }}
+                placeholder="Search lawyer name (e.g. Demo Lawyer 01)"
+                autoComplete="off"
+              />
+              {searchLawyer && <button className="search-clear-button" type="button" aria-label="Clear lawyer search" onClick={() => setSearchLawyer('')}>×</button>}
+            </div>
             <select aria-label="Expertise filter" value={expertiseFilter} onChange={(event) => setExpertiseFilter(event.target.value)}><option value="">All expertise</option><option>Family Law</option><option>Property Law</option><option>Criminal Law</option><option>Company Law</option><option>Employment Law</option><option>Consumer Rights</option><option>Tenancy</option></select>
             <select aria-label="District filter" value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value)}><option value="">All districts</option><option>Dhaka</option><option>Chattogram</option><option>Rajshahi</option><option>Sylhet</option><option>Khulna</option></select>
             <select aria-label="Consultation mode filter" value={modeFilter} onChange={(event) => setModeFilter(event.target.value)}><option value="">Any mode</option><option>Online</option><option>In-person</option></select>
             <input aria-label="Maximum sample fee in BDT" type="number" min="0" max="1000000" value={maxFee} onChange={(event) => setMaxFee(event.target.value)} placeholder="Max sample fee (৳)" />
           </div>
-          {lawyerLoading && <p className="small-muted">Loading directory…</p>}
-          {lawyerError && <div className="error-box">{lawyerError} · Make sure the backend is running.</div>}
-          {!lawyerLoading && !lawyerError && lawyers.length === 0 && <p className="empty-state">No sample profile matches these filters.</p>}
+          <div className="lawyer-results-toolbar">
+            <p className="lawyer-results-count" aria-live="polite">
+              {lawyerLoading ? 'Searching the directory…' : lawyerError ? 'Directory unavailable' : lawyers.length + ' matching ' + (lawyers.length === 1 ? 'profile' : 'profiles')}
+            </p>
+            {(searchLawyer.trim() || expertiseFilter || districtFilter || modeFilter || maxFee !== '') &&
+              <button className="text-button" type="button" onClick={resetLawyerFilters}>Clear all filters</button>}
+          </div>
+          {lawyerError && <div role="alert" className="error-box">{lawyerError} · Make sure the backend is running.</div>}
+          {!lawyerLoading && !lawyerError && lawyers.length === 0 && (
+            <div className="lawyer-empty-state" role="status">
+              <div className="lawyer-empty-icon">⌕</div>
+              <h3>{searchLawyer.trim() ? 'Could not find a lawyer matching "' + searchLawyer.trim() + '".' : 'No lawyer profiles match these filters.'}</h3>
+              <p>{searchLawyer.trim()
+                ? 'No demo profile matches that name or search term. Check the spelling, try part of the name, or search by legal expertise.'
+                : 'Try changing your filters or clear them to see all available demo profiles.'}</p>
+              <button className="primary-button" type="button" onClick={resetLawyerFilters}>Clear search and filters <span>→</span></button>
+            </div>
+          )}
           <div className="lawyer-grid">
             {lawyers.map((lawyer) => <article className="lawyer-card" key={lawyer.id}>
               <div className="lawyer-card-top"><div className="avatar-placeholder">⚖</div><span className="demo-tag">DEMO PROFILE</span></div>
