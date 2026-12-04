@@ -250,6 +250,8 @@ const bnTranslations = {
   'Plain-language learning aid': 'সহজ ভাষায় শেখার সহায়িকা',
   'Search a legal term…': 'আইনি শব্দ খুঁজুন…',
   'No matching term found.': 'মিলে এমন কোনো শব্দ পাওয়া যায়নি।',
+  'The answer follows the language of your question. Original legal excerpts and uploaded document text are kept in their source language.': 'উত্তরের ভাষা আপনার প্রশ্নের ভাষা অনুসরণ করে। আইনের মূল উদ্ধৃতি এবং আপলোড করা নথির লেখা তাদের মূল ভাষাতেই রাখা হয়।',
+  'Legal Copilot · Academic prototype v0.6': 'Legal Copilot · একাডেমিক প্রোটোটাইপ v0.6',
   'CONSULTATION PREPARATION': 'আইনজীবীর সঙ্গে পরামর্শের প্রস্তুতি',
   'Before you meet a lawyer': 'আইনজীবীর সঙ্গে দেখা করার আগে',
   'Tick off what you have prepared': 'যা প্রস্তুত করেছেন তাতে টিক দিন',
@@ -439,7 +441,7 @@ function Localized({ children }) {
 
 function LanguagePicker({ language, setLanguage }) {
   return (
-    <div className="language-picker" role="group" aria-label="Choose interface language">
+    <div className="language-picker" role="group" aria-label={language === 'bn' ? 'ভাষা নির্বাচন করুন' : 'Choose interface language'}>
       <span>{language === 'bn' ? 'ভাষা' : 'Language'}</span>
       <button type="button" className={language === 'en' ? 'active' : ''} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>English</button>
       <button type="button" className={language === 'bn' ? 'active' : ''} aria-pressed={language === 'bn'} onClick={() => setLanguage('bn')}>বাংলা</button>
@@ -995,6 +997,7 @@ export default function App() {
           </div>}
           {historySaveMessage && <p className="inline-notice">{historySaveMessage}</p>}
           <p className="small-muted">Current corpus: selected lease provisions from the Transfer of Property Act, 1882. Bangla matching uses a small curated vocabulary and stored Bangla notes; no LLM translation or answer generation is used.</p>
+          <p className="small-muted">The answer follows the language of your question. Original legal excerpts and uploaded document text are kept in their source language.</p>
         </section>
 
         <section id="documents" className="content-section">
