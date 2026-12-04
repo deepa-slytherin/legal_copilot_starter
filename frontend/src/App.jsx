@@ -48,6 +48,8 @@ export default function App() {
   const [submittingQuestion, setSubmittingQuestion] = useState(false);
   const [historySaveMessage, setHistorySaveMessage] = useState('');
   const [authMode, setAuthMode] = useState('login');
+  const [loginRole, setLoginRole] = useState('user');
+  const [activeSection, setActiveSection] = useState('overview');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -129,13 +131,27 @@ export default function App() {
       });
       const loginData = await loginResponse.json();
       if (!loginResponse.ok) throw new Error(loginData.detail || 'Sign in failed.');
-      setAuthToken(loginData.access_token); setCurrentUser(loginData.user); setPassword('');
+      if (loginData.user.role !== loginRole) {
+        throw new Error(loginRole === 'admin'
+          ? 'This account does not have administrator access. Use User sign-in or contact the project administrator.'
+          : 'This is an administrator account. Choose Admin sign-in.');
+      }
+      setAuthToken(loginData.access_token);
+      setCurrentUser(loginData.user);
+      setPassword('');
+      setAuthMode('login');
+      setActiveSection('overview');
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     } catch (error) { setAuthError(error.message || 'Could not authenticate.'); }
     finally { setAuthBusy(false); }
   }
   function signOut() {
     setAuthToken('');
     setCurrentUser(null);
+    setLoginRole('user');
+    setAuthMode('login');
+    setActiveSection('overview');
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
     setHistory([]);
     setHistoryError('');
     setHistorySaveMessage('');
@@ -323,6 +339,42 @@ export default function App() {
     return () => controller.abort();
   }, [searchLawyer, expertiseFilter, districtFilter, modeFilter, maxFee]);
 
+  useEffect(() => {
+    if (!currentUser || !authToken) return undefined;
+    const sectionIds = ['overview', 'ask', 'documents', 'lawyers', 'navigator', 'history', 'admin', 'glossary', 'consultation'];
+    const updateActiveSection = () => {
+      let current = 'overview';
+      sectionIds.forEach((id) => {
+        const element = document.getElementById(id);
+        if (element && element.getBoundingClientRect().top <= 170) current = id;
+      });
+      setActiveSection(current);
+    };
+    const updateFromHash = () => {
+      const id = window.location.hash.replace(/^#/, '');
+      if (sectionIds.includes(id)) setActiveSection(id);
+    };
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('hashchange', updateFromHash);
+    updateFromHash();
+    updateActiveSection();
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('hashchange', updateFromHash);
+    };
+  }, [currentUser, authToken]);
+
+  function navClass(section) {
+    return 'nav-link' + (activeSection === section ? ' active' : '');
+  }
+
+  const sectionTitles = {
+    overview: 'Overview', ask: 'Ask in English / বাংলা', documents: 'Document assistant',
+    lawyers: 'Find a lawyer', navigator: 'Issue navigator', history: 'My private history',
+    admin: 'Admin panel', glossary: 'Legal glossary', consultation: 'Consultation prep',
+  };
+  const activeSectionTitle = sectionTitles[activeSection] || 'Overview';
+
   function toggleCompare(lawyer) {
     setComparedLawyers((items) => items.some((item) => item.id === lawyer.id)
       ? items.filter((item) => item.id !== lawyer.id)
@@ -331,27 +383,87 @@ export default function App() {
   const chosenIssue = issueGuides.find((issue) => issue.id === selectedIssue) || issueGuides[0];
   const filteredGlossary = glossary.filter((item) => (item[0] + ' ' + item[1]).toLowerCase().includes(glossarySearch.toLowerCase()));
 
+  if (!currentUser || !authToken) {
+    return (
+      <div className="auth-gate">
+        <div className="auth-gate-shell">
+          <section className="auth-gate-brand-panel">
+            <div>
+              <div className="auth-gate-brand-lockup">
+                <div className="brand-mark">LC</div>
+                <div><div className="brand-name">Legal Copilot</div><div className="brand-caption">LEGAL INFORMATION ASSISTANT</div></div>
+              </div>
+              <div className="auth-gate-eyebrow">BANGLADESH-FOCUSED LEGAL INFORMATION</div>
+              <h1>Clarity begins with <span>the right information.</span></h1>
+              <p className="auth-gate-intro">Sign in to your workspace to explore selected legal materials, review documents and prepare for a professional consultation.</p>
+            </div>
+            <div className="auth-gate-footnote">
+              <strong>Academic prototype v0.6</strong>
+              <span>Information support only · Not legal advice · Fictional demo lawyer profiles</span>
+            </div>
+          </section>
+
+          <section className="auth-gate-card" aria-labelledby="auth-gate-title">
+            <div className="auth-gate-card-heading">
+              <div className="section-kicker">SECURE WORKSPACE ACCESS</div>
+              <h2 id="auth-gate-title">Welcome back</h2>
+              <p>Choose your account type to continue.</p>
+            </div>
+            <div className="auth-role-tabs" role="group" aria-label="Choose account type">
+              <button type="button" className={'auth-role-tab' + (loginRole === 'user' ? ' active' : '')} aria-pressed={loginRole === 'user'} onClick={() => { setLoginRole('user'); setAuthMode('login'); setAuthError(''); setPassword(''); }}>User</button>
+              <button type="button" className={'auth-role-tab' + (loginRole === 'admin' ? ' active' : '')} aria-pressed={loginRole === 'admin'} onClick={() => { setLoginRole('admin'); setAuthMode('login'); setAuthError(''); setPassword(''); }}>Admin</button>
+            </div>
+            {loginRole === 'user' && <div className="auth-gate-mode-tabs" role="group" aria-label="User account action">
+              <button type="button" className={authMode === 'login' ? 'active' : ''} onClick={() => { setAuthMode('login'); setAuthError(''); }}>Sign in</button>
+              <button type="button" className={authMode === 'register' ? 'active' : ''} onClick={() => { setAuthMode('register'); setAuthError(''); }}>Create account</button>
+            </div>}
+            <form className="auth-gate-form" onSubmit={submitAuth}>
+              {authMode === 'register' && loginRole === 'user' && <label>Full name<input required minLength={2} maxLength={100} value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" autoComplete="name" /></label>}
+              <label>Email address<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="username" /></label>
+              <label>Password<input required type="password" minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} /></label>
+              <button className="primary-button auth-gate-submit" type="submit" disabled={authBusy}>
+                {authBusy ? 'Please wait…' : authMode === 'register' ? 'Create user account' : loginRole === 'admin' ? 'Sign in as administrator' : 'Sign in to workspace'} <span>→</span>
+              </button>
+            </form>
+            {authError && <div role="alert" className="error-box auth-gate-error">{authError}</div>}
+            {loginRole === 'admin' ? (
+              <div className="auth-gate-security-note"><strong>Administrator access</strong><p>Admin accounts are provisioned by the project administrator through the backend environment configuration. Public sign-up cannot create an admin account.</p></div>
+            ) : (
+              <div className="auth-gate-security-note"><strong>Your account stays protected</strong><p>Passwords are hashed by the backend. Use a disposable academic-demo account and never enter a personal password.</p></div>
+            )}
+            <div className="auth-gate-connection">
+              <span className={'status-dot ' + connection} />
+              <span>{connection === 'connected' ? 'Backend connected' : connection === 'checking' ? 'Checking backend…' : connection === 'error' ? 'Backend not connected' : 'Backend not checked'}</span>
+              <button type="button" className="text-button" onClick={checkBackend} disabled={checking}>{checking ? 'Checking…' : 'Check connection'}</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand-lockup"><div className="brand-mark">LC</div><div><div className="brand-name">Legal Copilot</div><div className="brand-caption">LEGAL INFORMATION ASSISTANT</div></div></div>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="navigation" aria-label="Main navigation">
-          <a className="nav-link active" href="#overview"><span>▦</span> Overview</a>
-          <a className="nav-link" href="#ask"><span>✳</span> Ask in English / বাংলা</a>
-          <a className="nav-link" href="#documents"><span>▤</span> Document assistant</a>
-          {currentUser?.role === 'admin' && <a className="nav-link" href="#admin"><span>⚙</span> Admin panel</a>}
-          <a className="nav-link" href="#lawyers"><span>⚖</span> Find a lawyer</a>
-          <a className="nav-link" href="#navigator"><span>⌕</span> Issue navigator</a>
-          <a className="nav-link" href="#history"><span>◷</span> My private history</a>
-          <a className="nav-link" href="#glossary"><span>▤</span> Legal glossary</a>
-          <a className="nav-link" href="#consultation"><span>✓</span> Consultation prep</a>
+          <a className={navClass('overview')} href="#overview" onClick={() => setActiveSection('overview')} aria-current={activeSection === 'overview' ? 'page' : undefined}><span>▦</span> Overview</a>
+          <a className={navClass('ask')} href="#ask" onClick={() => setActiveSection('ask')} aria-current={activeSection === 'ask' ? 'page' : undefined}><span>✳</span> Ask in English / বাংলা</a>
+          <a className={navClass('documents')} href="#documents" onClick={() => setActiveSection('documents')} aria-current={activeSection === 'documents' ? 'page' : undefined}><span>▤</span> Document assistant</a>
+          {currentUser?.role === 'admin' && <a className={navClass('admin')} href="#admin" onClick={() => setActiveSection('admin')} aria-current={activeSection === 'admin' ? 'page' : undefined}><span>⚙</span> Admin panel</a>}
+          <a className={navClass('lawyers')} href="#lawyers" onClick={() => setActiveSection('lawyers')} aria-current={activeSection === 'lawyers' ? 'page' : undefined}><span>⚖</span> Find a lawyer</a>
+          <a className={navClass('navigator')} href="#navigator" onClick={() => setActiveSection('navigator')} aria-current={activeSection === 'navigator' ? 'page' : undefined}><span>⌕</span> Issue navigator</a>
+          <a className={navClass('history')} href="#history" onClick={() => setActiveSection('history')} aria-current={activeSection === 'history' ? 'page' : undefined}><span>◷</span> My private history</a>
+          <a className={navClass('glossary')} href="#glossary" onClick={() => setActiveSection('glossary')} aria-current={activeSection === 'glossary' ? 'page' : undefined}><span>▤</span> Legal glossary</a>
+          <a className={navClass('consultation')} href="#consultation" onClick={() => setActiveSection('consultation')} aria-current={activeSection === 'consultation' ? 'page' : undefined}><span>✓</span> Consultation prep</a>
         </nav>
         <div className="sidebar-bottom"><div className="prototype-label">ACADEMIC PROJECT</div><p>Bangladesh-focused legal information and document assistance.</p><div className="version-label">Prototype v0.6</div></div>
       </aside>
 
-      <main className="main-content" id="overview">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="topbar-right"><span className="topbar-dot" /> Development environment</div></header>
+      <main className="main-content">
+        <div id="overview" className="overview-content">
+        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {activeSectionTitle}</div><div className="topbar-right"><span className="topbar-dot" /> Development environment <span className="topbar-user">{currentUser.full_name} · {currentUser.role}</span><button type="button" className="text-button topbar-signout" onClick={signOut}>Sign out</button></div></header>
         <section className="welcome-section">
           <div className="eyebrow">YOUR LEGAL INFORMATION WORKSPACE</div>
           <h1>Clarity begins with<br /><span>the right information.</span></h1>
@@ -374,6 +486,7 @@ export default function App() {
             <Feature number="07" title="Admin source tools" description="Administrators can add, edit and deactivate supplementary legal-source entries." status="Admin only" />
           </div>
         </section>
+        </div>
 
         <section id="ask" className="content-section">
           <Heading kicker="LEGAL QUESTION" title="Ask a legal question" note="Curated knowledge-base retrieval" />
@@ -463,15 +576,7 @@ export default function App() {
           <Heading kicker="PRIVACY CONTROLS" title="My private question history" note="Account-owned records" />
           <div className="privacy-note">History is available only after sign-in. The backend filters every history request by the authenticated user ID. Admins do not have a general endpoint to view private user history. The access token stays in React memory for this browser session and is not written to local storage.</div>
           {!currentUser ? <div className="auth-panel">
-            <div className="auth-tabs"><button className={authMode === 'login' ? 'active' : ''} onClick={() => { setAuthMode('login'); setAuthError(''); }}>Sign in</button><button className={authMode === 'register' ? 'active' : ''} onClick={() => { setAuthMode('register'); setAuthError(''); }}>Create account</button></div>
-            <form onSubmit={submitAuth}>
-              {authMode === 'register' && <label>Full name<input required minLength={2} maxLength={100} value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" /></label>}
-              <label>Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label>
-              <label>Password<input required type="password" minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" /></label>
-              <button className="primary-button" disabled={authBusy}>{authBusy ? 'Please wait…' : authMode === 'register' ? 'Create account and sign in' : 'Sign in'} →</button>
-            </form>
-            {authError && <div role="alert" className="error-box">{authError}</div>}
-            <p className="small-muted">Your password is sent to the backend over the local development connection and is hashed server-side. Never use a real account password for this academic demo.</p>
+            <p className="small-muted">Sign in to view your private question history.</p>
           </div> : <div className="history-panel">
             <div className="history-header"><div><strong>{currentUser.full_name}</strong><span>{currentUser.email} · {currentUser.role}</span></div><div className="history-actions"><button className="text-button" onClick={() => loadHistory(authToken)}>Refresh</button><button className="text-button danger-text" onClick={deleteAllHistory}>Delete all</button><button className="text-button" onClick={signOut}>Sign out</button></div></div>
             {historyError && <div role="alert" className="error-box">{historyError}</div>}
