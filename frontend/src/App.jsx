@@ -1,6 +1,411 @@
-import { useEffect, useState } from 'react';
+import { cloneElement, createContext, isValidElement, useContext, useEffect, useState } from 'react';
 
 const API = 'http://127.0.0.1:8000';
+
+const LanguageContext = createContext('en');
+
+const bnTranslations = {
+  'LEGAL INFORMATION ASSISTANT': 'আইনি তথ্য সহায়ক',
+  'BANGLADESH-FOCUSED LEGAL INFORMATION': 'বাংলাদেশভিত্তিক আইনি তথ্য',
+  'Clarity begins with': 'স্পষ্ট ধারণার শুরু',
+  'the right information.': 'সঠিক তথ্যের মাধ্যমে।',
+  'Sign in to your workspace to explore selected legal materials, review documents and prepare for a professional consultation.': 'নির্বাচিত আইনি তথ্য দেখতে, নথি পর্যালোচনা করতে এবং আইনজীবীর সঙ্গে পরামর্শের প্রস্তুতি নিতে আপনার অ্যাকাউন্টে প্রবেশ করুন।',
+  'Academic prototype v0.6': 'একাডেমিক প্রোটোটাইপ v0.6',
+  'Information support only · Not legal advice · Fictional demo lawyer profiles': 'শুধু তথ্যভিত্তিক সহায়তা · আইনি পরামর্শ নয় · আইনজীবীদের প্রোফাইলগুলো কাল্পনিক নমুনা',
+  'SECURE WORKSPACE ACCESS': 'নিরাপদ ওয়ার্কস্পেসে প্রবেশ',
+  'Welcome back': 'স্বাগতম',
+  'Choose your account type to continue.': 'চালিয়ে যেতে আপনার অ্যাকাউন্টের ধরন বেছে নিন।',
+  'Choose account type': 'অ্যাকাউন্টের ধরন বেছে নিন',
+  'User': 'ব্যবহারকারী',
+  'Admin': 'অ্যাডমিন',
+  'User account action': 'ব্যবহারকারীর অ্যাকাউন্ট কার্যক্রম',
+  'Sign in': 'লগইন',
+  'Create account': 'নতুন অ্যাকাউন্ট খুলুন',
+  'Full name': 'পুরো নাম',
+  'Your full name': 'আপনার পুরো নাম',
+  'Email address': 'ইমেইল ঠিকানা',
+  'Password': 'পাসওয়ার্ড',
+  'Enter your password': 'আপনার পাসওয়ার্ড লিখুন',
+  'Please wait…': 'অনুগ্রহ করে অপেক্ষা করুন…',
+  'Create user account': 'ব্যবহারকারী অ্যাকাউন্ট তৈরি করুন',
+  'Sign in as administrator': 'অ্যাডমিন হিসেবে লগইন',
+  'Sign in to workspace': 'ওয়ার্কস্পেসে প্রবেশ করুন',
+  'Administrator access': 'অ্যাডমিন প্রবেশাধিকার',
+  'Admin accounts are provisioned by the project administrator through the backend environment configuration. Public sign-up cannot create an admin account.': 'অ্যাডমিন অ্যাকাউন্ট শুধু প্রজেক্ট অ্যাডমিন backend configuration থেকে তৈরি করেন। সাধারণ sign-up থেকে অ্যাডমিন অ্যাকাউন্ট তৈরি করা যায় না।',
+  'Your account stays protected': 'আপনার অ্যাকাউন্ট সুরক্ষিত',
+  'Passwords are hashed by the backend. Use a disposable academic-demo account and never enter a personal password.': 'Backend পাসওয়ার্ড নিরাপদভাবে hash করে রাখে। একাডেমিক ডেমোর জন্য আলাদা অ্যাকাউন্ট ব্যবহার করুন; ব্যক্তিগত পাসওয়ার্ড দেবেন না।',
+  'Backend connected': 'Backend সংযুক্ত',
+  'Checking backend…': 'Backend সংযোগ পরীক্ষা হচ্ছে…',
+  'Backend not connected': 'Backend সংযুক্ত নয়',
+  'Backend not checked': 'Backend পরীক্ষা করা হয়নি',
+  'Checking…': 'পরীক্ষা হচ্ছে…',
+  'Check connection': 'সংযোগ পরীক্ষা করুন',
+  'WORKSPACE': 'ওয়ার্কস্পেস',
+  'Main navigation': 'প্রধান নেভিগেশন',
+  'Overview': 'সারসংক্ষেপ',
+  'Ask in English / বাংলা': 'প্রশ্ন করুন — English / বাংলা',
+  'Document assistant': 'নথি সহায়ক',
+  'Admin panel': 'অ্যাডমিন প্যানেল',
+  'Find a lawyer': 'আইনজীবী খুঁজুন',
+  'Issue navigator': 'সমস্যা অনুযায়ী নির্দেশনা',
+  'My private history': 'আমার ব্যক্তিগত ইতিহাস',
+  'Legal glossary': 'আইনি শব্দকোষ',
+  'Consultation prep': 'পরামর্শের প্রস্তুতি',
+  'ACADEMIC PROJECT': 'একাডেমিক প্রজেক্ট',
+  'Bangladesh-focused legal information and document assistance.': 'বাংলাদেশের আইনি তথ্য ও নথি সহায়তা ব্যবস্থা।',
+  'Prototype v0.6': 'প্রোটোটাইপ v0.6',
+  'Workspace': 'ওয়ার্কস্পেস',
+  'Development environment': 'ডেভেলপমেন্ট পরিবেশ',
+  'Sign out': 'লগআউট',
+  'YOUR LEGAL INFORMATION WORKSPACE': 'আপনার আইনি তথ্যের ওয়ার্কস্পেস',
+  'Explore Bangladesh legal information, prepare for a lawyer consultation and review sample directory profiles with transparent prototype fee fields.': 'বাংলাদেশের আইনি তথ্য জানুন, আইনজীবীর সঙ্গে পরামর্শের প্রস্তুতি নিন এবং নমুনা ফি-সহ ডেমো প্রোফাইল দেখুন।',
+  'Important:': 'গুরুত্বপূর্ণ:',
+  'This is an academic prototype. It does not provide legal advice. Lawyer profiles and fees are fictional sample data, not real recommendations, credentials or offers. Verify legal information with a qualified professional.': 'এটি একটি একাডেমিক প্রোটোটাইপ; এটি আইনি পরামর্শ দেয় না। আইনজীবীদের প্রোফাইল ও ফি সম্পূর্ণ কাল্পনিক নমুনা—বাস্তব সুপারিশ, যোগ্যতা বা সেবার প্রস্তাব নয়। যোগ্য আইনজীবীর কাছ থেকে আইনি তথ্য যাচাই করে নিন।',
+  'DEVELOPMENT CHECK': 'ডেভেলপমেন্ট পরীক্ষা',
+  'Backend connection': 'Backend সংযোগ',
+  'Connecting to the backend...': 'Backend-এর সঙ্গে সংযোগ করা হচ্ছে...',
+  'Connected': 'সংযুক্ত',
+  'Checking...': 'পরীক্ষা হচ্ছে...',
+  'Not connected': 'সংযুক্ত নয়',
+  'Not checked': 'পরীক্ষা করা হয়নি',
+  'Check backend': 'Backend পরীক্ষা করুন',
+  'What is included in this prototype': 'এই প্রোটোটাইপে যা রয়েছে',
+  'Current implementation scope': 'বর্তমান বাস্তবায়নের পরিধি',
+  'PRODUCT MODULES': 'সিস্টেমের ফিচারসমূহ',
+  'Legal Q&A': 'আইনি প্রশ্নোত্তর',
+  'Retrieve passages from the selected legal corpus with an insufficient-source fallback.': 'নির্বাচিত আইনি তথ্যভান্ডার থেকে প্রাসঙ্গিক অংশ খুঁজে দেখায়; যথেষ্ট তথ্য না থাকলে তা জানায়।',
+  'Lawyer directory': 'আইনজীবী তালিকা',
+  'Search demo profiles by legal expertise, district, mode and sample fee.': 'আইনি দক্ষতা, জেলা, পরামর্শের ধরন ও নমুনা ফি দিয়ে ডেমো প্রোফাইল খুঁজুন।',
+  'Private history': 'ব্যক্তিগত ইতিহাস',
+  'Signed-in users can view and delete only their own saved question history.': 'লগইন করা ব্যবহারকারীরা শুধু নিজের সংরক্ষিত প্রশ্ন দেখতে ও মুছতে পারেন।',
+  'Preparation tools': 'প্রস্তুতির সরঞ্জাম',
+  'Issue navigator, glossary and consultation checklist organise information.': 'সমস্যা নির্দেশিকা, শব্দকোষ ও পরামর্শের চেকলিস্ট তথ্য গুছিয়ে নিতে সাহায্য করে।',
+  'Document assistant': 'নথি সহায়ক',
+  'Extract text from PDF, DOCX and TXT files, produce an extractive overview and highlight clauses for human review.': 'PDF, DOCX ও TXT ফাইল থেকে লেখা বের করে সারসংক্ষেপ ও পর্যালোচনার জন্য গুরুত্বপূর্ণ শব্দ দেখায়।',
+  'Bangla legal Q&A': 'বাংলা আইনি প্রশ্নোত্তর',
+  'Match a limited set of Bangla legal terms to curated Bangla notes in the lease-law corpus.': 'ভাড়াসংক্রান্ত আইনি তথ্যভান্ডারের নির্দিষ্ট কিছু বাংলা শব্দের সঙ্গে সংরক্ষিত বাংলা ব্যাখ্যা মেলায়।',
+  'Admin source tools': 'অ্যাডমিনের তথ্যসূত্র ব্যবস্থাপনা',
+  'Administrators can add, edit and deactivate supplementary legal-source entries.': 'অ্যাডমিন অতিরিক্ত আইনি তথ্যসূত্র যোগ, সম্পাদনা ও নিষ্ক্রিয় করতে পারেন।',
+  'Working demo': 'কার্যকর ডেমো',
+  'Working API': 'কার্যকর API',
+  'Guidance tool': 'নির্দেশনামূলক টুল',
+  'Limited corpus': 'সীমিত তথ্যভান্ডার',
+  'Admin only': 'শুধু অ্যাডমিন',
+  'LEGAL QUESTION': 'আইনি প্রশ্ন',
+  'Ask a legal question': 'আইন বিষয়ে প্রশ্ন করুন',
+  'Curated knowledge-base retrieval': 'সংরক্ষিত আইনি তথ্য থেকে উত্তর খোঁজা',
+  'Your question about Bangladesh law / বাংলাদেশে আইন সম্পর্কিত প্রশ্ন': 'বাংলাদেশের আইন সম্পর্কে আপনার প্রশ্ন লিখুন',
+  'English or বাংলা: ভাড়ার চুক্তি বাতিল করতে কত দিনের নোটিশ দিতে হয়?': 'যেমন: ভাড়ার চুক্তি বাতিল করতে কত দিনের নোটিশ দিতে হয়?',
+  'characters · Minimum 5': 'অক্ষর · কমপক্ষে ৫টি অক্ষর',
+  'Sending...': 'পাঠানো হচ্ছে...',
+  'Submit question': 'প্রশ্ন জমা দিন',
+  'RESULT:': 'ফলাফল:',
+  'GROUNDED PROTOTYPE': 'তথ্যসূত্র-ভিত্তিক প্রোটোটাইপ',
+  'INSUFFICIENT SOURCE': 'যথেষ্ট তথ্যসূত্র নেই',
+  'Answer type: Curated source summary (not AI-generated)': 'উত্তরের ধরন: সংরক্ষিত তথ্যের সারাংশ (AI তৈরি নয়)',
+  'Retrieval:': 'তথ্য খোঁজার পদ্ধতি:',
+  'Matching passages:': 'মিলে যাওয়া তথ্যের অংশ:',
+  'Open source ↗': 'মূল তথ্যসূত্র খুলুন ↗',
+  '· Accessed': '· দেখা হয়েছে',
+  'Current corpus: selected lease provisions from the Transfer of Property Act, 1882. Bangla matching uses a small curated vocabulary and stored Bangla notes; no LLM translation or answer generation is used.': 'বর্তমান তথ্যভান্ডারে Transfer of Property Act, 1882-এর নির্বাচিত ভাড়া-সংক্রান্ত ধারা রয়েছে। বাংলা প্রশ্ন মেলাতে সীমিত কিছু শব্দ ও সংরক্ষিত বাংলা ব্যাখ্যা ব্যবহার করা হয়; LLM দিয়ে অনুবাদ বা উত্তর তৈরি করা হয় না।',
+  "Review a document's text": 'নথির লেখা পর্যালোচনা করুন',
+  'PDF · DOCX · TXT · 5 MB maximum': 'PDF · DOCX · TXT · সর্বোচ্চ ৫ MB',
+  'Sign in before uploading. The application does not retain the upload after the request or save it to permanent document storage. The upload parser may use temporary spool storage while handling the request. Do not upload confidential client documents. This tool extracts text and flags terms for review; it does not provide legal advice.': 'ফাইল আপলোডের আগে লগইন করুন। অনুরোধ সম্পন্ন হওয়ার পর অ্যাপ ফাইল স্থায়ীভাবে সংরক্ষণ করে না। প্রক্রিয়াকরণের সময় অস্থায়ী স্টোরেজ ব্যবহার হতে পারে। গোপনীয় ক্লায়েন্ট নথি আপলোড করবেন না। এই টুল শুধু লেখা বের করে কিছু শব্দ পর্যালোচনার জন্য চিহ্নিত করে; আইনি পরামর্শ দেয় না।',
+  'Choose a document': 'একটি নথি নির্বাচন করুন',
+  'Supported formats: PDF, DOCX and TXT': 'সমর্থিত ফরম্যাট: PDF, DOCX ও TXT',
+  'Analysing...': 'বিশ্লেষণ হচ্ছে...',
+  'Analyse document': 'নথি বিশ্লেষণ করুন',
+  'Sign in from the private history section before using this tool.': 'এই টুল ব্যবহারের আগে ব্যক্তিগত ইতিহাস বিভাগ থেকে লগইন করুন।',
+  'DOCUMENT TEXT REVIEW ·': 'নথির লেখা পর্যালোচনা ·',
+  'extracted characters': 'অক্ষর বের করা হয়েছে',
+  'Extractive overview': 'লেখা থেকে তৈরি সারসংক্ষেপ',
+  'Key text points': 'গুরুত্বপূর্ণ বিষয়',
+  'Terms to review': 'পর্যালোচনার শব্দ/শর্ত',
+  'No configured review terms were found in the extracted text. This does not mean the document is risk-free.': 'বের করা লেখায় নির্ধারিত পর্যালোচনার কোনো শব্দ পাওয়া যায়নি। এর অর্থ এই নয় যে নথিটি ঝুঁকিমুক্ত।',
+  'LAWYER DISCOVERY': 'আইনজীবী খোঁজা',
+  'Find a lawyer by expertise': 'দক্ষতা অনুযায়ী আইনজীবী খুঁজুন',
+  'Fictional demonstration profiles only': 'শুধু কাল্পনিক ডেমো প্রোফাইল',
+  'Demo directory: every profile and fee below is fictional sample data. No real lawyer is listed or verified, and no appointment or payment can be made through this prototype.': 'ডেমো তালিকার সব প্রোফাইল ও ফি কাল্পনিক নমুনা। এখানে কোনো বাস্তব আইনজীবী তালিকাভুক্ত বা যাচাইকৃত নন; এই প্রোটোটাইপ দিয়ে অ্যাপয়েন্টমেন্ট বা পেমেন্ট করা যায় না।',
+  'Search lawyer by name or legal topic': 'আইনজীবীর নাম বা আইনি বিষয় দিয়ে খুঁজুন',
+  'Search lawyer name (e.g. Demo Lawyer 01)': 'আইনজীবীর নাম লিখুন (যেমন: Demo Lawyer 01)',
+  'Clear lawyer search': 'আইনজীবীর খোঁজ মুছুন',
+  'All expertise': 'সব ধরনের দক্ষতা',
+  'Family Law': 'পারিবারিক আইন',
+  'Property Law': 'সম্পত্তি আইন',
+  'Criminal Law': 'ফৌজদারি আইন',
+  'Company Law': 'কোম্পানি আইন',
+  'Employment Law': 'চাকরি ও শ্রম আইন',
+  'Consumer Rights': 'ভোক্তা অধিকার',
+  'Tenancy': 'ভাড়া ও ভাড়াটিয়া আইন',
+  'All districts': 'সব জেলা',
+  'Dhaka': 'ঢাকা',
+  'Chattogram': 'চট্টগ্রাম',
+  'Rajshahi': 'রাজশাহী',
+  'Sylhet': 'সিলেট',
+  'Khulna': 'খুলনা',
+  'Consultation mode filter': 'পরামর্শের ধরন',
+  'Any mode': 'যেকোনো মাধ্যম',
+  'Online': 'অনলাইন',
+  'In-person': 'সরাসরি',
+  'Maximum sample fee in BDT': 'সর্বোচ্চ নমুনা ফি (টাকা)',
+  'Max sample fee (৳)': 'সর্বোচ্চ নমুনা ফি (৳)',
+  'Searching the directory…': 'আইনজীবীর তালিকায় খোঁজা হচ্ছে…',
+  'Directory unavailable': 'আইনজীবীর তালিকা পাওয়া যাচ্ছে না',
+  'matching': 'জনের সঙ্গে মিলেছে',
+  'profile': 'প্রোফাইল',
+  'profiles': 'প্রোফাইল',
+  'Clear all filters': 'সব ফিল্টার মুছুন',
+  'Make sure the backend is running.': 'Backend চালু আছে কি না নিশ্চিত করুন।',
+  'Could not find a lawyer matching': 'এই নামে কোনো আইনজীবী পাওয়া যায়নি',
+  'No lawyer profiles match these filters.': 'এই ফিল্টার অনুযায়ী কোনো আইনজীবীর প্রোফাইল পাওয়া যায়নি।',
+  'No demo profile matches that name or search term. Check the spelling, try part of the name, or search by legal expertise.': 'এই নাম বা শব্দের সঙ্গে কোনো ডেমো প্রোফাইল মেলেনি। বানান পরীক্ষা করুন, নামের অংশ দিয়ে খুঁজুন অথবা আইনি দক্ষতা দিয়ে খুঁজে দেখুন।',
+  'Try changing your filters or clear them to see all available demo profiles.': 'ফিল্টার পরিবর্তন করুন অথবা সব ডেমো প্রোফাইল দেখতে ফিল্টার মুছে দিন।',
+  'Clear search and filters': 'খোঁজ ও সব ফিল্টার মুছুন',
+  'DEMO PROFILE': 'ডেমো প্রোফাইল',
+  'Expertise': 'দক্ষতা',
+  'Experience': 'অভিজ্ঞতা',
+  'Location': 'অবস্থান',
+  'Languages': 'ভাষা',
+  'Mode': 'পরামর্শের মাধ্যম',
+  'years (sample)': 'বছর (নমুনা)',
+  'per 30-minute session': 'প্রতি ৩০ মিনিটের সেশন',
+  'Illustrative prototype fee only; not a real quote.': 'শুধু প্রোটোটাইপের উদাহরণমূলক ফি; বাস্তব ফি নয়।',
+  'Added to compare': 'তুলনায় যোগ হয়েছে',
+  'Compare profile': 'প্রোফাইল তুলনা করুন',
+  'Status:': 'অবস্থা:',
+  'demo unverified': 'ডেমো—যাচাই করা হয়নি',
+  'Compare selected sample profiles': 'নির্বাচিত নমুনা প্রোফাইল তুলনা করুন',
+  'Clear': 'মুছুন',
+  'sample years': 'বছরের নমুনা অভিজ্ঞতা',
+  'LEGAL ISSUE NAVIGATOR': 'আইনি সমস্যা নির্দেশিকা',
+  'Start with the right documents': 'প্রয়োজনীয় নথি দিয়ে শুরু করুন',
+  'Preparation aid, not legal assessment': 'প্রস্তুতিতে সহায়তা; আইনি মূল্যায়ন নয়',
+  'Rent and tenancy': 'বাড়িভাড়া ও ভাড়াটিয়া',
+  'Family matters': 'পারিবারিক বিষয়',
+  'Land and property': 'জমি ও সম্পত্তি',
+  'Employment matters': 'চাকরি ও কর্মসংস্থান',
+  'Business and contracts': 'ব্যবসা ও চুক্তি',
+  'Collect the rental agreement, payment receipts, written notices and key dates. The current legal corpus covers selected lease provisions only; this guide is an organiser, not a legal conclusion.': 'ভাড়ার চুক্তি, ভাড়া পরিশোধের রসিদ, লিখিত নোটিশ এবং গুরুত্বপূর্ণ তারিখ সংগ্রহ করুন। বর্তমান আইনি তথ্যভান্ডারে শুধু ভাড়াসংক্রান্ত কিছু ধারা রয়েছে; এই নির্দেশিকা কাগজপত্র গুছিয়ে নিতে সাহায্য করে, আইনি সিদ্ধান্ত দেয় না।',
+  'Family matters may depend on applicable personal law and the facts. Collect relevant certificates, notices and dates, then seek advice from a qualified lawyer.': 'পারিবারিক বিষয় প্রযোজ্য ব্যক্তিগত আইন ও ঘটনার ওপর নির্ভর করতে পারে। প্রাসঙ্গিক সনদ, নোটিশ ও তারিখ সংগ্রহ করে যোগ্য আইনজীবীর পরামর্শ নিন।',
+  'Keep copies of deeds, khatian/record information, mutation and tax receipts for professional review. Do not rely on a single photocopy or verbal statement.': 'দলিল, খতিয়ান/রেকর্ড, নামজারি এবং ভূমি করের রসিদের কপি পেশাদার পর্যালোচনার জন্য রাখুন। শুধু একটি ফটোকপি বা মৌখিক বক্তব্যের ওপর নির্ভর করবেন না।',
+  'Preserve your appointment letter, payslips, attendance records and written communications. Deadlines and remedies depend on the applicable law and facts.': 'নিয়োগপত্র, বেতন স্লিপ, হাজিরার রেকর্ড এবং লিখিত যোগাযোগ সংরক্ষণ করুন। সময়সীমা ও প্রতিকার প্রযোজ্য আইন এবং ঘটনার ওপর নির্ভর করে।',
+  'Keep the signed contract and every amendment, invoice, payment proof and relevant communication. Do not sign an unclear document under pressure.': 'স্বাক্ষরিত চুক্তি, প্রতিটি সংশোধনী, ইনভয়েস, পেমেন্টের প্রমাণ এবং প্রাসঙ্গিক যোগাযোগ সংরক্ষণ করুন। চাপের মুখে অস্পষ্ট কোনো নথিতে স্বাক্ষর করবেন না।',
+  'Written rental agreement': 'লিখিত ভাড়ার চুক্তি',
+  'Rent receipts or payment records': 'ভাড়ার রসিদ বা পেমেন্ট রেকর্ড',
+  'Notices and messages with dates': 'তারিখসহ নোটিশ ও বার্তা',
+  'Landlord/tenant names and property address': 'বাড়িওয়ালা/ভাড়াটিয়ার নাম ও সম্পত্তির ঠিকানা',
+  'Marriage or relevant civil documents': 'বিয়ের সনদ বা প্রাসঙ্গিক নাগরিক নথি',
+  'Any notice or court document': 'যেকোনো নোটিশ বা আদালতের নথি',
+  'Important dates and event timeline': 'গুরুত্বপূর্ণ তারিখ ও ঘটনার সময়রেখা',
+  'Questions about children or financial support': 'সন্তান বা আর্থিক সহায়তা সম্পর্কিত প্রশ্ন',
+  'Deed and registration details': 'দলিল ও নিবন্ধনের তথ্য',
+  'Khatian / record-of-rights information': 'খতিয়ান / স্বত্বলিপির তথ্য',
+  'Mutation and land tax receipts': 'নামজারি ও ভূমি করের রসিদ',
+  'Timeline of possession and disputes': 'দখল ও বিরোধের সময়রেখা',
+  'Appointment letter and job terms': 'নিয়োগপত্র ও চাকরির শর্ত',
+  'Payslips and attendance records': 'বেতন স্লিপ ও হাজিরার রেকর্ড',
+  'Termination or warning letter': 'চাকরি অবসান বা সতর্কবার্তা',
+  'Emails/messages and key dates': 'ইমেইল/বার্তা ও গুরুত্বপূর্ণ তারিখ',
+  'Signed agreement and amendments': 'স্বাক্ষরিত চুক্তি ও সংশোধনী',
+  'Invoices and payment records': 'ইনভয়েস ও পেমেন্ট রেকর্ড',
+  'Company or trade documents': 'কোম্পানি বা ব্যবসার নথি',
+  'Disputed clauses or obligations': 'বিতর্কিত ধারা বা দায়বদ্ধতা',
+  'Documents and details to organise': 'যে নথি ও তথ্য গুছিয়ে রাখবেন',
+  'PRIVACY CONTROLS': 'গোপনীয়তা নিয়ন্ত্রণ',
+  'My private question history': 'আমার ব্যক্তিগত প্রশ্নের ইতিহাস',
+  'Account-owned records': 'শুধু অ্যাকাউন্টের মালিকের রেকর্ড',
+  'History is available only after sign-in. The backend filters every history request by the authenticated user ID. Admins do not have a general endpoint to view private user history. The access token stays in React memory for this browser session and is not written to local storage.': 'লগইন করার পরই ইতিহাস দেখা যায়। Backend প্রতিটি অনুরোধে লগইন করা ব্যবহারকারীর ID অনুযায়ী তথ্য ফিল্টার করে। অ্যাডমিনের ব্যক্তিগত ব্যবহারকারীর ইতিহাস দেখার সাধারণ কোনো endpoint নেই। Access token শুধু এই browser session-এর React memory-তে থাকে; local storage-এ রাখা হয় না।',
+  'Sign in to view your private question history.': 'আপনার ব্যক্তিগত প্রশ্নের ইতিহাস দেখতে লগইন করুন।',
+  'Refresh': 'রিফ্রেশ',
+  'Delete all': 'সব মুছুন',
+  'No saved questions yet. Ask a question while signed in to save it here.': 'এখনো কোনো প্রশ্ন সংরক্ষণ করা হয়নি। লগইন করে প্রশ্ন করলে এখানে সংরক্ষিত হবে।',
+  'Delete': 'মুছুন',
+  'ADMINISTRATION': 'অ্যাডমিন ব্যবস্থাপনা',
+  'Legal source management': 'আইনি তথ্যসূত্র ব্যবস্থাপনা',
+  'Administrator account required': 'অ্যাডমিন অ্যাকাউন্ট প্রয়োজন',
+  'This panel manages supplementary source records stored in the database. The original bundled demo corpus remains a read-only seed file. Only an account provisioned with ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env can use these controls.': 'এই প্যানেল ডেটাবেজে সংরক্ষিত অতিরিক্ত তথ্যসূত্র পরিচালনা করে। মূল ডেমো তথ্যভান্ডারের seed file শুধু পড়া যায়, পরিবর্তন করা যায় না। backend/.env-এ ADMIN_EMAIL ও ADMIN_PASSWORD দিয়ে তৈরি অ্যাকাউন্টই এই নিয়ন্ত্রণগুলো ব্যবহার করতে পারবে।',
+  'Act / source title': 'আইন / তথ্যসূত্রের শিরোনাম',
+  'Act number': 'আইনের নম্বর',
+  'Section / clause': 'ধারা / উপধারা',
+  'Section title': 'ধারার শিরোনাম',
+  'Source URL': 'তথ্যসূত্রের URL',
+  'Publisher': 'প্রকাশক',
+  'Accessed on': 'দেখার তারিখ',
+  'Keywords (comma separated)': 'কীওয়ার্ড (কমা দিয়ে আলাদা করুন)',
+  'lease, notice, tenant': 'ভাড়া, নোটিশ, ভাড়াটিয়া',
+  'Source excerpt': 'তথ্যসূত্রের উদ্ধৃত অংশ',
+  'Plain-language note (English)': 'সহজ ভাষায় ব্যাখ্যা (English)',
+  'Plain-language note (Bangla)': 'সহজ ভাষায় ব্যাখ্যা (বাংলা)',
+  'New supplementary source entry': 'নতুন অতিরিক্ত তথ্যসূত্র',
+  'Saving...': 'সংরক্ষণ হচ্ছে...',
+  'Update source': 'তথ্যসূত্র হালনাগাদ করুন',
+  'Add source': 'তথ্যসূত্র যোগ করুন',
+  'Cancel edit': 'সম্পাদনা বাতিল করুন',
+  'Managed supplementary sources': 'পরিচালিত অতিরিক্ত তথ্যসূত্র',
+  'Edit': 'সম্পাদনা',
+  'Deactivate': 'নিষ্ক্রিয় করুন',
+  'No administrator-added sources yet.': 'অ্যাডমিনের যোগ করা কোনো তথ্যসূত্র এখনো নেই।',
+  'LEGAL GLOSSARY': 'আইনি শব্দকোষ',
+  'Understand common legal terms': 'প্রচলিত আইনি শব্দের অর্থ বুঝুন',
+  'Plain-language learning aid': 'সহজ ভাষায় শেখার সহায়িকা',
+  'Search a legal term…': 'আইনি শব্দ খুঁজুন…',
+  'No matching term found.': 'মিলে এমন কোনো শব্দ পাওয়া যায়নি।',
+  'CONSULTATION PREPARATION': 'আইনজীবীর সঙ্গে পরামর্শের প্রস্তুতি',
+  'Before you meet a lawyer': 'আইনজীবীর সঙ্গে দেখা করার আগে',
+  'Tick off what you have prepared': 'যা প্রস্তুত করেছেন তাতে টিক দিন',
+  'Use this list to prepare for a conversation. It does not replace advice or a lawyer’s document review.': 'আলোচনার প্রস্তুতির জন্য এই তালিকা ব্যবহার করুন। এটি আইনজীবীর পরামর্শ বা নথি পর্যালোচনার বিকল্প নয়।',
+  'Write a short timeline with dates and places.': 'তারিখ ও স্থানসহ সংক্ষিপ্ত সময়রেখা লিখে রাখুন।',
+  'Bring original documents and keep a separate copy set.': 'মূল নথি সঙ্গে আনুন এবং আলাদা একটি কপি সেট রাখুন।',
+  'Arrange messages, emails, receipts and notices by date.': 'বার্তা, ইমেইল, রসিদ ও নোটিশ তারিখ অনুযায়ী সাজান।',
+  'Write down what outcome you are seeking.': 'আপনি কী ফলাফল চান তা লিখে রাখুন।',
+  'Ask about the lawyer’s relevant experience and professional status.': 'আইনজীবীর সংশ্লিষ্ট অভিজ্ঞতা ও পেশাগত অবস্থান সম্পর্কে জিজ্ঞেস করুন।',
+  'Ask the exact fee, session length, extra charges and payment terms.': 'সঠিক ফি, সেশনের সময়, অতিরিক্ত চার্জ ও পেমেন্টের শর্ত জেনে নিন।',
+  'Ask about possible next steps, risks and expected timelines.': 'সম্ভাব্য পরবর্তী পদক্ষেপ, ঝুঁকি ও সময়সীমা সম্পর্কে জিজ্ঞেস করুন।',
+  'Do not share passwords, OTPs or unnecessary sensitive information.': 'পাসওয়ার্ড, OTP বা অপ্রয়োজনীয় সংবেদনশীল তথ্য শেয়ার করবেন না।',
+  'Information support only · Not legal advice · Demo lawyer data only': 'শুধু তথ্যভিত্তিক সহায়তা · আইনি পরামর্শ নয় · আইনজীবীর তথ্য ডেমো',
+  'Affidavit': 'হলফনামা (Affidavit)',
+  'A written statement of facts sworn or affirmed before an authorised person.': 'কোনো অনুমোদিত ব্যক্তির সামনে শপথ বা দৃঢ় ঘোষণা দিয়ে দেওয়া ঘটনার লিখিত বিবৃতি।',
+  'Bail': 'জামিন (Bail)',
+  'A legal arrangement allowing an accused person to remain out of custody subject to conditions while proceedings continue.': 'মামলার কার্যক্রম চলাকালে নির্দিষ্ট শর্তে অভিযুক্ত ব্যক্তিকে আটক না রেখে বাইরে থাকার আইনি ব্যবস্থা।',
+  'Cause of action': 'মামলা করার কারণ (Cause of action)',
+  'The facts that give a person a legal basis to bring a claim.': 'যে ঘটনা বা তথ্যের ভিত্তিতে একজন ব্যক্তি আইনি দাবি উত্থাপন করতে পারেন।',
+  'Deed': 'দলিল (Deed)',
+  'A formal legal document used to record or create certain rights or transactions.': 'নির্দিষ্ট অধিকার বা লেনদেন নথিভুক্ত বা সৃষ্টি করার আনুষ্ঠানিক আইনি দলিল।',
+  'Jurisdiction': 'এখতিয়ার (Jurisdiction)',
+  'The legal authority of a court or body to hear and decide a matter.': 'কোনো বিষয় শুনানি ও সিদ্ধান্ত দেওয়ার জন্য আদালত বা কর্তৃপক্ষের আইনগত ক্ষমতা।',
+  'Mediation': 'মধ্যস্থতা (Mediation)',
+  'A process where a neutral person helps parties try to reach an agreement.': 'একজন নিরপেক্ষ ব্যক্তি দুই পক্ষকে সমঝোতায় পৌঁছাতে সহায়তা করেন—এমন প্রক্রিয়া।',
+  'Plaintiff': 'বাদী (Plaintiff)',
+  'The person who starts a civil case by filing a claim.': 'যিনি দাবি দায়ের করে দেওয়ানি মামলা শুরু করেন।',
+  'Respondent': 'প্রতিবাদী / প্রতিপক্ষ (Respondent)',
+  'The person or party required to respond to an application or proceeding.': 'যে ব্যক্তি বা পক্ষকে কোনো আবেদন বা কার্যধারার জবাব দিতে হয়।',
+  'Tenant': 'ভাড়াটিয়া (Tenant)',
+  'A person who occupies or rents property under an arrangement with a landlord.': 'বাড়িওয়ালার সঙ্গে চুক্তি বা ব্যবস্থার ভিত্তিতে কোনো সম্পত্তি ভাড়া নিয়ে বসবাস বা ব্যবহার করেন যিনি।',
+  'Affirmation': 'শপথের পরিবর্তে দৃঢ় ঘোষণা (Affirmation)',
+  'A solemn declaration made instead of taking an oath.': 'শপথ গ্রহণের পরিবর্তে করা আনুষ্ঠানিক ও দৃঢ় ঘোষণা।',
+  'Could not connect. Make sure FastAPI is running on http://127.0.0.1:8000.': 'সংযোগ করা যায়নি। http://127.0.0.1:8000 ঠিকানায় FastAPI চালু আছে কি না নিশ্চিত করুন।',
+  'The backend has not been checked yet.': 'এখনো Backend পরীক্ষা করা হয়নি।',
+  'Backend connection successful.': 'Backend সংযোগ সফল হয়েছে।',
+  'Registration failed.': 'অ্যাকাউন্ট তৈরি করা যায়নি।',
+  'Sign in failed.': 'লগইন করা যায়নি।',
+  'Could not authenticate.': 'অ্যাকাউন্ট যাচাই করা যায়নি।',
+  'This account does not have administrator access. Use User sign-in or contact the project administrator.': 'এই অ্যাকাউন্টে অ্যাডমিন প্রবেশাধিকার নেই। ব্যবহারকারী হিসেবে লগইন করুন অথবা প্রজেক্ট অ্যাডমিনের সঙ্গে যোগাযোগ করুন।',
+  'This is an administrator account. Choose Admin sign-in.': 'এটি অ্যাডমিন অ্যাকাউন্ট। Admin লগইন নির্বাচন করুন।',
+  'Sign in first to use the private document assistant.': 'ব্যক্তিগত নথি সহায়ক ব্যবহার করতে আগে লগইন করুন।',
+  'Choose a PDF, DOCX or TXT file first.': 'প্রথমে PDF, DOCX অথবা TXT ফাইল নির্বাচন করুন।',
+  'Document analysis failed.': 'নথি বিশ্লেষণ করা যায়নি।',
+  'Could not analyse this document.': 'এই নথি বিশ্লেষণ করা যায়নি।',
+  'Could not load managed legal sources.': 'পরিচালিত আইনি তথ্যসূত্র লোড করা যায়নি।',
+  'Could not save this source.': 'তথ্যসূত্র সংরক্ষণ করা যায়নি।',
+  'Could not remove this source.': 'তথ্যসূত্র সরানো যায়নি।',
+  'Source updated.': 'তথ্যসূত্র হালনাগাদ হয়েছে।',
+  'Source added to the supplementary corpus.': 'অতিরিক্ত তথ্যভান্ডারে তথ্যসূত্র যোগ হয়েছে।',
+  'Source removed from the active corpus.': 'সক্রিয় তথ্যভান্ডার থেকে তথ্যসূত্র সরানো হয়েছে।',
+  'Please enter a question with at least 5 characters.': 'কমপক্ষে ৫ অক্ষরের একটি প্রশ্ন লিখুন।',
+  'The request could not be completed.': 'অনুরোধটি সম্পন্ন করা যায়নি।',
+  'Saved to your private account history.': 'আপনার ব্যক্তিগত ইতিহাসে সংরক্ষণ করা হয়েছে।',
+  'Answer shown, but private history could not be saved.': 'উত্তর দেখানো হয়েছে, তবে ব্যক্তিগত ইতিহাসে সংরক্ষণ করা যায়নি।',
+  'Sign in to save this question. This answer has not been saved.': 'প্রশ্ন সংরক্ষণ করতে লগইন করুন। এই উত্তরটি সংরক্ষণ করা হয়নি।',
+  'Could not send the question.': 'প্রশ্ন পাঠানো যায়নি।',
+  'Delete this saved question from your account history?': 'আপনার অ্যাকাউন্টের ইতিহাস থেকে এই সংরক্ষিত প্রশ্নটি মুছবেন?',
+  'Could not delete this history item.': 'ইতিহাসের এই তথ্যটি মুছতে পারেনি।',
+  'Delete all your saved question history? This cannot be undone.': 'আপনার সংরক্ষিত সব প্রশ্ন মুছে ফেলবেন? এটি আর ফিরিয়ে আনা যাবে না।',
+  'Could not delete your history.': 'আপনার ইতিহাস মুছতে পারেনি।',
+  'Your saved question history has been deleted.': 'আপনার সংরক্ষিত প্রশ্নের ইতিহাস মুছে ফেলা হয়েছে।',
+  'Could not load directory.': 'আইনজীবীর তালিকা লোড করা যায়নি।',
+  'Remove this administrator-added source from the active corpus?': 'অ্যাডমিনের যোগ করা এই তথ্যসূত্র সক্রিয় তথ্যভান্ডার থেকে সরাবেন?',
+  'Could not load your private history.': 'আপনার ব্যক্তিগত ইতিহাস লোড করা যায়নি।',
+  'Session expired. Please sign in again.': 'সেশনের মেয়াদ শেষ। আবার লগইন করুন।',
+  'No sample profile matches these filters.': 'এই ফিল্টারে কোনো নমুনা প্রোফাইল মেলেনি।',
+  'Sample court information': 'আদালত-সংক্রান্ত নমুনা তথ্য',
+  'Fictional demonstration profile for testing directory filters and profile layouts. Not a real lawyer.': 'তালিকার ফিল্টার ও প্রোফাইলের নকশা পরীক্ষার জন্য কাল্পনিক ডেমো প্রোফাইল। এটি বাস্তব আইনজীবী নন।',
+  'Fictional demonstration profile for testing property-law search. Not a real lawyer.': 'সম্পত্তি আইন দিয়ে খোঁজ পরীক্ষা করার জন্য কাল্পনিক ডেমো প্রোফাইল। এটি বাস্তব আইনজীবী নন।',
+  'Fictional demonstration profile for testing business-law filters. Not a real lawyer.': 'ব্যবসায়িক আইন দিয়ে ফিল্টার পরীক্ষা করার জন্য কাল্পনিক ডেমো প্রোফাইল। এটি বাস্তব আইনজীবী নন।',
+  'Fictional demonstration profile for testing criminal-law filters. Not a real lawyer.': 'ফৌজদারি আইন দিয়ে ফিল্টার পরীক্ষা করার জন্য কাল্পনিক ডেমো প্রোফাইল। এটি বাস্তব আইনজীবী নন।',
+  'Fictional demonstration profile for testing employment-law filters. Not a real lawyer.': 'চাকরি ও শ্রম আইন দিয়ে ফিল্টার পরীক্ষা করার জন্য কাল্পনিক ডেমো প্রোফাইল। এটি বাস্তব আইনজীবী নন।',
+  'Fictional demonstration profile for testing civil-law filters. Not a real lawyer.': 'দেওয়ানি আইন দিয়ে ফিল্টার পরীক্ষা করার জন্য কাল্পনিক ডেমো প্রোফাইল। এটি বাস্তব আইনজীবী নন।',
+  'Sample profile · Family and personal matters': 'নমুনা প্রোফাইল · পারিবারিক ও ব্যক্তিগত বিষয়',
+  'Sample profile · Land and property matters': 'নমুনা প্রোফাইল · জমি ও সম্পত্তির বিষয়',
+  'Sample profile · Business and contracts': 'নমুনা প্রোফাইল · ব্যবসা ও চুক্তি',
+  'Sample profile · Criminal-law matters': 'নমুনা প্রোফাইল · ফৌজদারি আইনের বিষয়',
+  'Sample profile · Employment matters': 'নমুনা প্রোফাইল · চাকরি ও কর্মসংস্থানের বিষয়',
+  'Sample profile · Consumer and civil matters': 'নমুনা প্রোফাইল · ভোক্তা অধিকার ও দেওয়ানি বিষয়',
+  'Family Law, Mediation, Personal Matters': 'পারিবারিক আইন, মধ্যস্থতা, ব্যক্তিগত বিষয়',
+  'Property Law, Land Disputes, Tenancy': 'সম্পত্তি আইন, জমি বিরোধ, ভাড়া',
+  'Company Law, Contracts, Commercial Disputes': 'কোম্পানি আইন, চুক্তি, বাণিজ্যিক বিরোধ',
+  'Criminal Law, Bail, Legal Procedure': 'ফৌজদারি আইন, জামিন, আইনি প্রক্রিয়া',
+  'Employment Law, Labour Disputes, Contracts': 'চাকরি ও শ্রম আইন, শ্রম বিরোধ, চুক্তি',
+  'Consumer Rights, Civil Litigation, Mediation': 'ভোক্তা অধিকার, দেওয়ানি মামলা, মধ্যস্থতা',
+  'Bangla, English': 'বাংলা, ইংরেজি',
+  'Bangla': 'বাংলা',
+  'Online, In-person': 'অনলাইন, সরাসরি',
+  'Online': 'অনলাইন',
+  'In-person': 'সরাসরি',
+  'No matching term found.': 'মিলে এমন কোনো শব্দ পাওয়া যায়নি।'
+};
+
+function translateText(value, language) {
+  if (language !== 'bn' || typeof value !== 'string' || !value.trim()) return value;
+  const leading = value.match(/^\s*/)?.[0] || '';
+  const trailing = value.match(/\s*$/)?.[0] || '';
+  const clean = value.trim();
+  if (bnTranslations[clean]) return leading + bnTranslations[clean] + trailing;
+
+  const prepared = clean.match(/^(\d+) of (\d+) prepared$/);
+  if (prepared) return prepared[1] + 'টির মধ্যে ' + prepared[2] + 'টি প্রস্তুত';
+  const sourceEditing = clean.match(/^Editing source #(\d+)\.$/);
+  if (sourceEditing) return 'তথ্যসূত্র #' + sourceEditing[1] + ' সম্পাদনা হচ্ছে।';
+  const resultStatus = clean.match(/^RESULT: ([A-Z_ ]+)$/);
+  if (resultStatus) {
+    const status = resultStatus[1].toLowerCase().replaceAll('_', ' ');
+    return 'ফলাফল: ' + (status === 'grounded prototype' ? 'সংরক্ষিত তথ্যসূত্র-ভিত্তিক প্রোটোটাইপ' : status === 'insufficient source' ? 'যথেষ্ট তথ্যসূত্র নেই' : status);
+  }
+  const count = clean.match(/^(\d+) matching (profile|profiles)$/);
+  if (count) return count[1] + 'টি প্রোফাইল পাওয়া গেছে';
+  const years = clean.match(/^(\d+) years \(sample\)$/);
+  if (years) return years[1] + ' বছর (নমুনা)';
+  const sampleYears = clean.match(/^(\d+) sample years$/);
+  if (sampleYears) return sampleYears[1] + ' বছরের নমুনা অভিজ্ঞতা';
+  const extracted = clean.match(/^([\d,]+) extracted characters$/);
+  if (extracted) return extracted[1] + 'টি অক্ষর বের করা হয়েছে';
+  const noLawyer = clean.match(/^Could not find a lawyer matching "(.+)"\.$/);
+  if (noLawyer) return 'এই নামে কোনো আইনজীবী পাওয়া যায়নি: "' + noLawyer[1] + '"।';
+  return value;
+}
+
+function localizeNode(node, language) {
+  if (typeof node === 'string') return translateText(node, language);
+  if (Array.isArray(node)) return node.map((child) => localizeNode(child, language));
+  if (!isValidElement(node)) return node;
+  if (node.props?.['data-no-translate']) return node;
+
+  const props = {};
+  for (const key of ['placeholder', 'aria-label', 'title']) {
+    if (typeof node.props?.[key] === 'string') props[key] = translateText(node.props[key], language);
+  }
+  if (Object.prototype.hasOwnProperty.call(node.props || {}, 'children')) {
+    props.children = localizeNode(node.props.children, language);
+  }
+  return cloneElement(node, props);
+}
+
+function Localized({ children }) {
+  const language = useContext(LanguageContext);
+  return <>{localizeNode(children, language)}</>;
+}
+
+function LanguagePicker({ language, setLanguage }) {
+  return (
+    <div className="language-picker" role="group" aria-label="Choose interface language">
+      <span>{language === 'bn' ? 'ভাষা' : 'Language'}</span>
+      <button type="button" className={language === 'en' ? 'active' : ''} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>English</button>
+      <button type="button" className={language === 'bn' ? 'active' : ''} aria-pressed={language === 'bn'} onClick={() => setLanguage('bn')}>বাংলা</button>
+    </div>
+    </Localized>
+    </LanguageContext.Provider>
+  );
+}
+
 const issueGuides = [
   { id: 'rent', title: 'Rent and tenancy', subtitle: 'ভাড়া, চুক্তি, নোটিশ', description: 'Collect the rental agreement, payment receipts, written notices and key dates. The current legal corpus covers selected lease provisions only; this guide is an organiser, not a legal conclusion.', items: ['Written rental agreement', 'Rent receipts or payment records', 'Notices and messages with dates', 'Landlord/tenant names and property address'] },
   { id: 'family', title: 'Family matters', subtitle: 'বিয়ে, তালাক, ভরণপোষণ', description: 'Family matters may depend on applicable personal law and the facts. Collect relevant certificates, notices and dates, then seek advice from a qualified lawyer.', items: ['Marriage or relevant civil documents', 'Any notice or court document', 'Important dates and event timeline', 'Questions about children or financial support'] },
@@ -32,13 +437,22 @@ const preparation = [
 ];
 
 function Heading({ kicker, title, note }) {
-  return <div className="section-heading"><div><div className="section-kicker">{kicker}</div><h2>{title}</h2></div>{note && <span className="section-note">{note}</span>}</div>;
+  return <div className="section-heading"><div><div className="section-kicker"><Localized>{kicker}</Localized></div><h2><Localized>{title}</Localized></h2></div>{note && <span className="section-note"><Localized>{note}</Localized></span>}</div>;
 }
 function Feature({ number, title, description, status }) {
-  return <article className="feature-card"><div className="feature-topline"><span className="feature-number">{number}</span><span className="status-pill">{status}</span></div><h3>{title}</h3><p>{description}</p></article>;
+  return <article className="feature-card"><div className="feature-topline"><span className="feature-number">{number}</span><span className="status-pill"><Localized>{status}</Localized></span></div><h3><Localized>{title}</Localized></h3><p><Localized>{description}</Localized></p></article>;
 }
 
 export default function App() {
+  const [language, setLanguage] = useState(() => {
+    try { return window.localStorage.getItem('legal-copilot-language') === 'bn' ? 'bn' : 'en'; }
+    catch { return 'en'; }
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem('legal-copilot-language', language); } catch { /* Preference storage is optional. */ }
+    document.documentElement.lang = language;
+  }, [language]);
+
   const [connection, setConnection] = useState('not-checked');
   const [serverMessage, setServerMessage] = useState('The backend has not been checked yet.');
   const [checking, setChecking] = useState(false);
@@ -406,7 +820,9 @@ export default function App() {
 
   if (!currentUser || !authToken) {
     return (
-      <div className="auth-gate">
+      <LanguageContext.Provider value={language}>
+      <Localized>
+      <div className="auth-gate" lang={language} data-language={language}>
         <div className="auth-gate-shell">
           <section className="auth-gate-brand-panel">
             <div>
@@ -425,6 +841,7 @@ export default function App() {
           </section>
 
           <section className="auth-gate-card" aria-labelledby="auth-gate-title">
+            <LanguagePicker language={language} setLanguage={setLanguage} />
             <div className="auth-gate-card-heading">
               <div className="section-kicker">SECURE WORKSPACE ACCESS</div>
               <h2 id="auth-gate-title">Welcome back</h2>
@@ -460,11 +877,15 @@ export default function App() {
           </section>
         </div>
       </div>
+      </Localized>
+      </LanguageContext.Provider>
     );
   }
 
   return (
-    <div className="app-shell">
+    <LanguageContext.Provider value={language}>
+    <Localized>
+    <div className="app-shell" lang={language} data-language={language}>
       <aside className="sidebar">
         <div className="brand-lockup"><div className="brand-mark">LC</div><div><div className="brand-name">Legal Copilot</div><div className="brand-caption">LEGAL INFORMATION ASSISTANT</div></div></div>
         <div className="workspace-label">WORKSPACE</div>
@@ -484,7 +905,7 @@ export default function App() {
 
       <main className="main-content">
         <div id="overview" className="overview-content">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {activeSectionTitle}</div><div className="topbar-right"><span className="topbar-dot" /> Development environment <span className="topbar-user">{currentUser.full_name} · {currentUser.role}</span><button type="button" className="text-button topbar-signout" onClick={signOut}>Sign out</button></div></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {activeSectionTitle}</div><div className="topbar-right"><span className="topbar-dot" /> Development environment <LanguagePicker language={language} setLanguage={setLanguage} /><span className="topbar-user">{currentUser.full_name} · {currentUser.role}</span><button type="button" className="text-button topbar-signout" onClick={signOut}>Sign out</button></div></header>
         <section className="welcome-section">
           <div className="eyebrow">YOUR LEGAL INFORMATION WORKSPACE</div>
           <h1>Clarity begins with<br /><span>the right information.</span></h1>
