@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -1302,7 +1303,7 @@ button:disabled { cursor: not-allowed; }
   justify-content: flex-end;
   margin-bottom: 22px;
 }
-.topbar-right > .language-picker { margin-left: 5px; }
+.topbar > .language-picker { margin: 0 12px; flex: 0 0 auto; }
 [data-language="bn"] {
   font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', sans-serif;
 }
@@ -1314,5 +1315,4 @@ button:disabled { cursor: not-allowed; }
 }
 [data-language="bn"] .language-picker button { font-family: 'DM Sans', 'Hind Siliguri', sans-serif; }
 @media (max-width: 850px) {
-  .topbar-right > .language-picker { display: none; }
 }
