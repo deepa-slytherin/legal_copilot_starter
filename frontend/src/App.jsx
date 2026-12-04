@@ -151,6 +151,7 @@ export default function App() {
     setLoginRole('user');
     setAuthMode('login');
     setActiveSection('overview');
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
     setHistory([]);
     setHistoryError('');
     setHistorySaveMessage('');
