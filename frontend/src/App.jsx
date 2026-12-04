@@ -446,8 +446,6 @@ function LanguagePicker({ language, setLanguage }) {
       <button type="button" className={language === 'en' ? 'active' : ''} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>English</button>
       <button type="button" className={language === 'bn' ? 'active' : ''} aria-pressed={language === 'bn'} onClick={() => setLanguage('bn')}>বাংলা</button>
     </div>
-    </Localized>
-    </LanguageContext.Provider>
   );
 }
 
@@ -1140,8 +1138,10 @@ export default function App() {
             {preparation.map((item, index) => <label className="checklist-row" key={item}><input type="checkbox" checked={checkedPrepItems.includes(index)} onChange={(event) => setCheckedPrepItems((items) => event.target.checked ? [...items, index] : items.filter((value) => value !== index))} /><span>{item}</span></label>)}
           </div>
         </section>
-        <footer className="page-footer"><span>Legal Copilot · Academic prototype v0.6</span><span>Information support only · Not legal advice · Demo lawyer data only</span></footer>
+         <footer className="page-footer"><span>Legal Copilot · Academic prototype v0.6</span><span>Information support only · Not legal advice · Demo lawyer data only</span></footer>
       </main>
     </div>
+    </Localized>
+    </LanguageContext.Provider>
   );
 }
